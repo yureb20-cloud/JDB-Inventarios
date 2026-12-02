@@ -560,7 +560,7 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
 <div class="panel v46Header"><h2>Consolidado</h2><div class="compareTabs v46Tabs"><button id="tabWorkers" class="chosen" type="button">Conteos</button><button id="tabStock" type="button">General</button><button type="button" id="toggleWorker" aria-expanded="false" aria-controls="workerEntry">＋ Agregar conteo ▾</button></div></div>
 <div class="panel compactEntry" id="workerEntry" hidden><div class="label">Agregar conteo de colaborador</div><div class="entry"><select id="workerName" aria-label="Seleccionar colaborador"><option value="">Sin colaboradores creados</option></select><div class="workerPicker"><input id="workerProductSearch" type="text" autocomplete="off" placeholder="Buscar código o producto..." aria-label="Buscar producto"><div id="workerProductSuggestions" class="suggestions hidden"></div><select id="workerProduct" class="hidden" aria-label="Producto seleccionado"></select></div><input id="workerBoxes" type="text" inputmode="none" autocomplete="off" readonly value="0" placeholder="Cajas" aria-label="Cajas"><input id="workerUnits" type="text" inputmode="none" autocomplete="off" readonly value="0" placeholder="Unidades" aria-label="Unidades"></div><div id="workerNumberPad" class="numberPad hidden"><div class="padTitle">Teclado numérico · <span id="workerPadTarget">Cajas</span></div><div class="padGrid" id="workerPadKeys"></div></div><button id="addWorker" class="primary">+ Agregar conteo de colaborador</button></div>
 <div class="panel compactEntry" id="stockEntry" hidden><div class="label">Existencias de prueba (en unidades)</div><div class="entry"><select id="stockProduct"></select><input id="stockUnits" type="number" min="0" step="1" placeholder="Existencias"></div><button id="setStock" class="primary">Guardar existencias</button></div>
-<div class="filters" id="filters"><button class="selected" data-filter="todos">Todos</button><button data-filter="sobrantes">Sobrantes</button><button data-filter="iguales">Iguales</button><button data-filter="faltantes">Faltantes</button></div><input class="whiteSearch" id="compareSearch" placeholder="Buscar código o producto...">
+<div class="filters" id="filters" role="group" aria-label="Combinar filtros de diferencias"><button class="selected" aria-pressed="true" data-filter="todos">Todos</button><button aria-pressed="false" data-filter="sobrantes">Sobrantes</button><button aria-pressed="false" data-filter="iguales">Iguales</button><button aria-pressed="false" data-filter="faltantes">Faltantes</button></div><input class="whiteSearch" id="compareSearch" placeholder="Buscar código o producto...">
 <div class="sectionhead"><span>Comparativo</span><small id="viewAllCompare" role="button" tabindex="0">Ver todo ›</small></div><div class="tablewrap comparison v16Table"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
 <div class="panel" id="v49OrphanPanel" hidden><div class="label">⚠ Registros antiguos sin colaborador asignado</div><p class="note" id="v49OrphanInfo"></p><button type="button" id="v49RemoveOrphans">Revisar y retirar registros antiguos</button></div>
 <div id="workerManagement" hidden><div id="workerDetail" hidden></div></div>
@@ -615,7 +615,7 @@ window.judaRestore=o=>{judaInventoryKeys().forEach(k=>localStorage.removeItem(k)
 })();
 </script>
 <script>
-const $=id=>document.getElementById(id),prefix='judabinv_v2_',sample=[{code:'163-18',name:'COCA-COLA 350ML VIR(30)'},{code:'205-67',name:'SPRITE LL 350ML VIR(30)'},{code:'100-24',name:'QUATRO CHOICE 350ML'},{code:'300-11',name:'AGUA BRISA 280ML PET'}];let base='Inventario asignado',products=JSON.parse(localStorage.getItem(prefix+'products')||'null')||sample,counts=[],last='units',role='admin',filter='todos',activeSection=0;
+const $=id=>document.getElementById(id),prefix='judabinv_v2_',sample=[{code:'163-18',name:'COCA-COLA 350ML VIR(30)'},{code:'205-67',name:'SPRITE LL 350ML VIR(30)'},{code:'100-24',name:'QUATRO CHOICE 350ML'},{code:'300-11',name:'AGUA BRISA 280ML PET'}];let base='Inventario asignado',products=JSON.parse(localStorage.getItem(prefix+'products')||'null')||sample,counts=[],last='units',role='admin',filter=new Set(),activeSection=0;
 const sections=[{name:'Bodega',person:'Colaborador 01',status:'En proceso'},{name:'Isla',person:'Colaborador 02',status:'Finalizada'},{name:'P. de venta',person:'Colaborador 03',status:'Pendiente'},{name:'Estantería 1',person:'Colaborador 04',status:'Finalizada'}];
 function consolidateCounts(rows){
  const byCode=new Map();
@@ -739,7 +739,10 @@ let unitsOnly=false; let clearCloudCount; let demoAccount; let saveCloudCount; l
 function canEditDemoRow(row){
  return Boolean(!row?.pending && row?.version && demoAccount && (demoAccount.role==='admin' || row.createdBy===demoAccount.uid));
 }
-const countViewState={recent:{query:'',filter:'todos',expanded:null},all:{query:'',filter:'todos',expanded:null}};
+function differenceState(diff){return diff===null||!Number.isFinite(diff)?null:diff>0?'faltantes':diff<0?'sobrantes':'iguales'}
+function matchesDifference(filters,diff){return !filters.size||filters.has(differenceState(diff))}
+function toggleDifferenceFilter(filters,value){if(value==='todos')filters.clear();else if(filters.has(value))filters.delete(value);else filters.add(value)}
+const countViewState={recent:{query:'',filter:new Set(),expanded:null},all:{query:'',filter:new Set(),expanded:null}};
 function countActions(row){
  if(!canEditDemoRow(row))return '';
  const id=safeText(row.id);
@@ -773,11 +776,11 @@ function renderCountList(view){
  }
  let rows=consolidateCounts(entries).filter(product=>{
   if(![product.code,product.name].some(value=>String(value).toLocaleLowerCase().includes(state.query)))return false;
-  if(state.filter==='todos')return true;
+  if(!state.filter.size)return true;
   const total=toTotal(product.boxes,product.units,packFor(product));
   if(total===null)return false;
-  const diff=total-stockFor(product);
-  return state.filter===(diff>0?'sobrantes':diff<0?'faltantes':'iguales');
+  const diff=stockFor(product)-total;
+  return matchesDifference(state.filter,diff);
  });
  if(all){
   $('allCountsOwner').textContent=v36ActiveName();
@@ -787,7 +790,7 @@ function renderCountList(view){
  $(all?'allCountsRows':'countRows').innerHTML=rows.map(product=>{
   const code=String(product.code),open=state.expanded===code;
   const pack=packFor(product),stock=stockFor(product),total=toTotal(product.boxes,product.units,pack);
-  const diff=total===null?'—':total-stock;
+  const diff=total===null?'—':stock-total;
   const details=open?(byCode.get(code)??[]).map(row=>
    `<div class="v16Person"><div><strong>${safeText(row.person||v36ActiveName())}</strong><small>${safeText(fmt(row.boxes,row.units,row.pack))} (${unitsOnly?'unidades':'cajas / unidades'})</small></div>${countActions(row)}</div>`
   ).join(''):'';
@@ -837,8 +840,9 @@ function compareData(){
  for(const p of products)map.set(String(p.code),{code:String(p.code),name:p.name,pb:0,pu:0,wb:0,wu:0,detail:[],counted:false,inBase:true});
  for(const c of principalCounts){if(!c.boxes&&!c.units)continue;let r=map.get(String(c.code));if(!r){r={code:String(c.code),name:c.name,pb:0,pu:0,wb:0,wu:0,detail:[],counted:false,inBase:false};map.set(r.code,r)}r.counted=true;r.pb+=Number(c.boxes)||0;r.pu+=Number(c.units)||0}
  for(const w of workerRows.filter(v49KnownWorker)){if(!w.boxes&&!w.units)continue;let r=map.get(String(w.code));if(!r){r={code:String(w.code),name:w.name,pb:0,pu:0,wb:0,wu:0,detail:[],counted:false,inBase:false};map.set(r.code,r)}r.detail.push(w);r.counted=true;if(!mergedIds.includes(w.id)){r.wb+=Number(w.boxes)||0;r.wu+=Number(w.units)||0}}
- return [...map.values()].map(r=>{let pack=packFor(r,productIndex.get(r.code)),total=toTotal(r.pb+r.wb,r.pu+r.wu,pack),stock=stockFor(r,productIndex.get(r.code));return {...r,pack,total,stock,diff:total===null||stock===null?null:total-stock}})
+ return [...map.values()].map(r=>{let pack=packFor(r,productIndex.get(r.code)),total=toTotal(r.pb+r.wb,r.pu+r.wu,pack),stock=stockFor(r,productIndex.get(r.code));return {...r,pack,total,stock,diff:total===null||stock===null?null:stock-total}})
 }
+function selectedComparisonRows(){const query=$('compareSearch').value.trim().toLowerCase();return compareData().filter(r=>(compareTab==='stock'?r.inBase:r.counted)&&(r.code+' '+r.name).toLowerCase().includes(query)&&matchesDifference(filter,r.diff))}
 let expandedCompareCode=null;
 function v49RefreshOrphans(){
  const orphan=v49Orphans(),panel=$('v49OrphanPanel');
@@ -858,12 +862,12 @@ function renderCompare(){
  if(!$('compareRows'))return;
  let q=$('compareSearch').value.trim().toLowerCase();
  let rows=compareData().filter(r=>(compareTab==='stock'?r.inBase:r.counted)&& (r.code+' '+r.name).toLowerCase().includes(q));
- let shown=rows.filter(r=>filter==='todos'||(r.diff!==null&&(filter==='sobrantes'?r.diff>0:filter==='faltantes'?r.diff<0:r.diff===0)));
+ let shown=rows.filter(r=>matchesDifference(filter,r.diff));
  $('compareHead').innerHTML='<tr><th>Código</th><th>Producto</th><th>'+ (unitsOnly?'Unidades ▾':'CJ / UND ▾') +'</th><th>'+ 'Base' +'</th><th>Dif.</th></tr>';
  $('compareRows').innerHTML=shown.map(r=>{
   const open=expandedCompareCode===r.code;
   const diff=r.diff===null?'—':(r.diff>0?'+':'')+r.diff;
-  const klass=r.diff===null?'':r.diff<0?'v16DiffMinus':r.diff>0?'v16DiffPlus':'';
+  const klass=r.diff===null?'':r.diff>0?'v16DiffMinus':r.diff<0?'v16DiffPlus':'';
   const detail=(open?r.detail:[]).filter(w=>Number(w.boxes)>0||Number(w.units)>0).map(w=>`<div class="v16Person"><div><strong>${safeText(w.person)}</strong><small>${fmt(w.boxes,w.units,r.pack)} (${unitsOnly?'unidades':'cajas / unidades'}) ${mergedIds.includes(w.id)?'· Incluido en principal':'· Colaborador'}</small></div>${mergedIds.includes(w.id)?'':`<button type="button" class="v18Pencil" data-edit-worker="${safeText(w.id)}" aria-label="Editar conteo">✎</button><button type="button" class="v50Delete" data-delete-worker="${safeText(w.id)}" aria-label="Eliminar conteo del colaborador">🗑</button>`}</div>`).join('');
   const principal=(open?principalCounts:[]).filter(row=>String(row.code)===String(r.code)&&(row.boxes||row.units)).map(row=>`<div class="v16Person"><div><strong>Conteo principal</strong><small>${fmt(row.boxes,row.units,row.pack??r.pack)} (${unitsOnly?'unidades':'cajas / unidades'})</small></div>${canEditDemoRow(row)?`<button type="button" class="v18Pencil" data-edit-worker="${safeText(row.id)}">✎</button>`:""}</div>`).join("");
   const count=fmt(r.pb+r.wb,r.pu+r.wu,r.pack);
@@ -875,7 +879,7 @@ function renderCompare(){
  $('workerDetail').innerHTML=active.length?active.map(w=>`<div class="detailItem"><strong>${safeText(w.person)}</strong> · ${safeText(w.code)} · ${safeText(w.name)}<br>${fmt(w.boxes,w.units,packFor(w))} (${unitsOnly?'unidades':'cajas / unidades'}) ${mergedIds.includes(w.id)?'· Incluido en principal':'· Colaborador'} <button type="button" data-edit-worker="${safeText(w.id)}">Editar</button> <button type="button" data-delete-worker="${safeText(w.id)}">Quitar</button></div>`).join(''):'Todavía no hay conteos de colaboradores.';
  const counted=rows.filter(r=>r.counted).length,missing=rows.filter(r=>r.diff===null).length;
  v50UpdateChart(rows);
- $('compareSummary').textContent=`${compareTab==='stock'?'Referencias de la base':'Referencias registradas'}: ${rows.length} · Con conteo: ${counted} · Sobrantes: ${rows.filter(r=>r.diff>0).length} · Iguales: ${rows.filter(r=>r.diff===0).length} · Faltantes: ${rows.filter(r=>r.diff<0).length} · Sin comparación: ${missing}. Diferencias expresadas en unidades.`;
+ $('compareSummary').textContent=`${compareTab==='stock'?'Referencias de la base':'Referencias registradas'}: ${rows.length} · Con conteo: ${counted} · Sobrantes: ${rows.filter(r=>r.diff<0).length} · Iguales: ${rows.filter(r=>r.diff===0).length} · Faltantes: ${rows.filter(r=>r.diff>0).length} · Sin comparación: ${missing}. Diferencia = base − conteo, en unidades. Faltantes (+), sobrantes (−).`;
  if(!$('allCompareView').classList.contains('hidden'))refreshAllCompare();
  $('tabWorkers').classList.toggle('chosen',compareTab==='workers');$('tabStock').classList.toggle('chosen',compareTab==='stock');
 }
@@ -953,7 +957,7 @@ $('v18Save').onclick=async()=>{
  }
 };
 function v50UpdateChart(rows){
- const vals=[rows.filter(r=>r.diff>0).length,rows.filter(r=>r.diff===0).length,rows.filter(r=>r.diff<0).length];
+ const vals=[rows.filter(r=>r.diff<0).length,rows.filter(r=>r.diff===0).length,rows.filter(r=>r.diff>0).length];
  const max=Math.max(1,...vals);
  $('v50Total').textContent=rows.length+' referencias';
  vals.forEach((v,i)=>{ $('v50Count'+i).textContent=v; $('v50BarN'+i).textContent=v; $('v50Bar'+i).style.height=(v?Math.max(5,Math.round(v/max*45)):3)+'px'; });
@@ -981,7 +985,7 @@ function v50DeleteCount(kind,id){
 },true));
 function refreshAllCompare(){
  $('allCompareTitle').textContent='Consolidado · '+(compareTab==='stock'?'General':'Conteos');
- $('allCompareInfo').textContent='Filtro: '+filter+' · '+($('compareSearch').value.trim()||'Todos los productos');
+ $('allCompareInfo').textContent='Filtros: '+([...filter].join(' + ')||'todos')+' · '+($('compareSearch').value.trim()||'Todos los productos');
  $('allCompareHead').innerHTML=$('compareHead').innerHTML;
  $('allCompareRows').innerHTML=$('compareRows').innerHTML;
 }
@@ -1177,7 +1181,7 @@ async function csv(rows,name){
 $('export').onclick=()=>csv([['Código','Producto',...(unitsOnly?[]:['Cajas']),'Unidades'],...counts.map(c=>[c.code,c.name,...(unitsOnly?[]:[c.boxes]),c.units])],'JUDABINV_'+base.replace(' ','_')+'.csv');
 $('sync').onclick=$('fetch').onclick=()=>alert('Firebase todavía no está conectado en esta prueba. No se ha sincronizado ningún dato.');
 
-$('exportCompare').onclick=()=>unitsOnly?csv([['Código','Producto','Principal unidades','Colaboradores unidades','Total unidades','Existencias','Diferencia'],...compareData().filter(r=>compareTab==='stock'?r.inBase:r.counted).map(r=>[r.code,r.name,r.pu,r.wu,r.total,r.stock,r.diff??''])],'JUDABINV_Consolidado.csv'):csv([['Código','Producto','Principal cajas','Principal unidades','Colaboradores cajas','Colaboradores unidades','Total cajas','Total unidades sueltas','Unidades por caja','Existencias unidades','Diferencia unidades'],...compareData().filter(r=>compareTab==='stock'?r.inBase:r.counted).map(r=>{const p=normalizedQty(r.pb,r.pu,r.pack),w=normalizedQty(r.wb,r.wu,r.pack),t=normalizedQty(r.pb+r.wb,r.pu+r.wu,r.pack);return [r.code,r.name,p.boxes,p.units,w.boxes,w.units,t.boxes,t.units,r.pack??'',r.stock,r.diff??'']})],'JUDABINV_Consolidado_V28.csv');
+$('exportCompare').onclick=()=>unitsOnly?csv([['Código','Producto','Principal unidades','Colaboradores unidades','Total unidades','Existencias','Diferencia'],...selectedComparisonRows().map(r=>[r.code,r.name,r.pu,r.wu,r.total,r.stock,r.diff??''])],'JUDABINV_Consolidado.csv'):csv([['Código','Producto','Principal cajas','Principal unidades','Colaboradores cajas','Colaboradores unidades','Total cajas','Total unidades sueltas','Unidades por caja','Existencias unidades','Diferencia unidades'],...selectedComparisonRows().map(r=>{const p=normalizedQty(r.pb,r.pu,r.pack),w=normalizedQty(r.wb,r.wu,r.pack),t=normalizedQty(r.pb+r.wb,r.pu+r.wu,r.pack);return [r.code,r.name,p.boxes,p.units,w.boxes,w.units,t.boxes,t.units,r.pack??'',r.stock,r.diff??'']})],'JUDABINV_Consolidado_V28.csv');
 $('scan').onclick=async()=>{
  if(document.getElementById('scannerDialog'))return;
  if(!navigator.mediaDevices?.getUserMedia)return alert('Abre la aplicación en HTTPS para usar la cámara.');
@@ -1333,8 +1337,8 @@ for(const view of ['recent','all']){
   const button=event.target.closest('button');
   if(!button)return;
   if(button.dataset.countFilter){
-   state.filter=button.dataset.countFilter;
-   for(const option of tools.querySelectorAll('[data-count-filter]'))option.setAttribute('aria-pressed',String(option===button));
+   toggleDifferenceFilter(state.filter,button.dataset.countFilter);
+   for(const option of tools.querySelectorAll('[data-count-filter]'))option.setAttribute('aria-pressed',String(option.dataset.countFilter==='todos'?!state.filter.size:state.filter.has(option.dataset.countFilter)));
   }
   search();
  });
@@ -1366,7 +1370,7 @@ async function handleCountAction(event){
 }
 $('countRows').addEventListener('click',handleCountAction);
 $('allCountsRows').addEventListener('click',handleCountAction);
-$('filters').onclick=e=>{let b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));renderCompare()};
+$('filters').onclick=e=>{let b=e.target.closest('[data-filter]');if(!b)return;toggleDifferenceFilter(filter,b.dataset.filter);document.querySelectorAll('[data-filter]').forEach(x=>{const selected=x.dataset.filter==='todos'?!filter.size:filter.has(x.dataset.filter);x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))});renderCompare()};
 let compareSearchTimer;
 $('compareSearch').oninput=()=>{clearTimeout(compareSearchTimer);compareSearchTimer=setTimeout(renderCompare,120)};
 // V52: panel de colaboradores reales, secciones locales y consulta de conteos.
