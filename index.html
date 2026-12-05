@@ -550,6 +550,9 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
 </style><style id="inventory-history-style">#inventoryHistory{position:fixed;inset:0;z-index:7000;overflow:auto;background:#080808;padding:16px}.inventoryHistoryShell{max-width:1100px;margin:auto}.historyTop,.historyDateRow{display:flex;justify-content:space-between;align-items:center;gap:12px}.historyDateRow{justify-content:flex-start;margin-top:16px}#inventoryHistory label{display:block;font-weight:bold}#inventoryHistory input,#inventoryHistory select{background:#f5f5f5;color:#161616;padding:10px;border-radius:9px;border:1px solid #888;min-width:0;font:inherit}#inventoryHistory input[type=date]{display:block;margin-top:7px}#inventoryHistory .tablewrap{margin:14px 0}#inventoryHistory table{white-space:normal}#inventoryHistory td{overflow-wrap:anywhere}#inventoryHistory th{background:#b00017}#historyList{display:grid;gap:8px;margin-bottom:20px}.historyItem{text-align:left;padding:14px;border:1px solid #555}.historyTools{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}.historyPerson{padding:8px 0;border-bottom:1px solid #444}#historySavePanel{margin:14px 0}#historyTitle{line-height:1.4}#inventoryHistory #historyExport{margin-bottom:25px}@media(max-width:650px){#inventoryHistory{padding:12px}.historyTools{grid-template-columns:1fr 1fr}.historyTools input{grid-column:1/-1}#inventoryHistory table{font-size:12px}#inventoryHistory td,#inventoryHistory th{padding:9px 5px}.historyTop h2{font-size:20px}}#historySticky{position:sticky;top:0;z-index:5;background:#080808;padding:8px 0}#historyDetail .tablewrap{overflow:visible;border-radius:0}#historyHead th{position:sticky;top:var(--history-tools-height,100px);z-index:4;background:#b00017}#historyListStatus:empty{display:none}#historyTitle{margin-bottom:8px}#historyDetail table{table-layout:fixed}#historyHead th:nth-child(1){width:18%}#historyHead th:nth-child(2){width:34%}#historyHead th:nth-child(3){width:20%}#historyHead th:nth-child(4){width:14%}#historyHead th:nth-child(5){width:14%}
 #inventoryHistory{padding-top:0}.inventoryHistoryShell{padding-top:16px}@media(max-width:650px){.inventoryHistoryShell{padding-top:12px}}
 #padKeys button[data-pad="."],#workerPadKeys button[data-worker-pad="."],#v29EditPadKeys button[data-edit-pad="."]{grid-column:3;grid-row:5;font-size:28px}
+#padKeys button[hidden],#workerPadKeys button[hidden],#v29EditPadKeys button[hidden]{display:none!important}
+#padKeys.zeussQuarterPad button[data-pad="."],#workerPadKeys.zeussQuarterPad button[data-worker-pad="."],#v29EditPadKeys.zeussQuarterPad button[data-edit-pad="."]{grid-column:1;grid-row:4}
+.padGrid .quarterShortcut{background:#44212a;border:1px solid #d6304b;color:white;padding:3px;font-family:inherit;font-weight:700}.quarterShortcut strong{font-size:21px}.quarterShortcut small{display:block;font-size:10px;margin-top:2px}
 </style></head><body><div id="authGate"><div class="authCard"><div class="authBrand"><b>JU</b>DABINV</div><h2 id="authTitle">Configurar Superadministrador</h2><p class="authHint" id="authInfo">Primera apertura: crea tu cuenta principal. Se guardará únicamente en este navegador.</p><form id="authForm"><label for="authUser">Usuario</label><input id="authUser" required autocomplete="username" maxlength="40" placeholder="Tu nombre de usuario"><label for="authPass">Contraseña</label><input id="authPass" type="password" required autocomplete="new-password" placeholder="Tu contraseña"><div id="authConfirmWrap"><label for="authConfirm">Confirmar contraseña</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repite la contraseña"></div><label style="font-weight:normal"><input id="authShowPass" type="checkbox" style="display:inline;width:auto;margin-right:6px">Mostrar contraseña</label><p id="authError" class="authError" role="alert"></p><button class="authSubmit" id="authSubmit" type="submit">Crear cuenta de Superadministrador</button></form><p class="authHint">Importante: esta protección es local. No reemplaza la seguridad de Firebase ni impide que alguien con acceso al dispositivo manipule los archivos del navegador. No uses aquí una contraseña de otros servicios.</p></div></div><div class="app">
 <header class="top"><button class="hamb" id="menuToggle">☰</button><button type="button" class="headerOwner ownerButton" id="headerOwner" aria-label="Elegir conteo" aria-expanded="false">Principal ▾</button><span id="headerCompany" class="headerCompany"></span><div class="headerBrand"><div class="logo"><b>J.</b>D.B</div><div class="sub">Inventario</div><div class="desktopBrandSubtitle">Sistema de inventario y conteo de productos</div></div><span class="cloud" title="Sin conexión a Firebase">☁✕</span></header><div id="menu" class="menu" style="border-bottom:1px solid #555"><div class="baseMenuButtons"><button id="importBase" type="button"><span aria-hidden="true">📥</span>Importar</button><button id="exportBase" type="button"><span aria-hidden="true">📤</span>Exportar</button><button id="viewBase" type="button"><span aria-hidden="true">📋</span>Existencias</button><button id="cloudLogout" type="button" disabled><span aria-hidden="true">🚪</span>Cerrar sesión</button></div><input type="file" id="baseFile" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></div>
 <button type="button" id="authLogoutWorker">🚪 Cerrar sesión de colaborador</button><div id="ownerPicker" class="ownerPicker hidden"><div class="ownerPickerTitle"><strong>Inventario asignado</strong><button id="closeOwnerPicker" type="button" aria-label="Cerrar selector">✕</button></div><div class="accountStrip" id="accountStrip" aria-label="Seleccionar conteo"></div><p class="menuAccountsHint">Selecciona un conteo o usa ⋮ para editar su nombre.</p></div>
@@ -1356,6 +1359,30 @@ for(const view of ['recent','all']){
   renderCountList(view);
  });
 }
+
+// Only Zeuss uses the compact fractions row. Every other company keeps its existing keys.
+function configureZeussKeyboards(){
+ const companyName=String(document.body.dataset.companyName||historyCompanyName||'').trim();
+ const enabled=unitsOnly&&/^zeuss?$/i.test(companyName);
+ for(const [id,attribute,field] of [['padKeys','data-pad',()=>last],['workerPadKeys','data-worker-pad',()=>workerPadActive],['v29EditPadKeys','data-edit-pad',()=>v29ActiveEdit]]){
+  const grid=$(id);grid.classList.toggle('zeussQuarterPad',enabled);
+  for(const key of ['C','=']){const button=grid.querySelector('['+attribute+'="'+key+'"]');if(button)button.hidden=enabled}
+  if(!grid.querySelector('[data-quarter-value]')){
+   [['¼','0.25','un cuarto'],['½','0.5','media unidad'],['¾','0.75','tres cuartos']].forEach(([label,value,spoken],index)=>{
+    const button=document.createElement('button');button.type='button';button.className='quarterShortcut';button.dataset.quarterValue=value;button.style.gridColumn=String(index+1);button.style.gridRow='5';button.setAttribute('aria-label','Agregar '+spoken+' ('+value+')');button.innerHTML='<strong>'+label+'</strong><small>'+value+'</small>';grid.append(button);
+   });
+   grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-quarter-value]');if(!button||button.hidden||!grid.classList.contains('zeussQuarterPad'))return;
+    const input=$(field()),value=button.dataset.quarterValue,current=input.value.trim();
+    input.value=!current||current==='0'?value:current+(/[+−×÷*/(\-]$/.test(current)?'':'+')+value;
+    input.focus({preventScroll:true});revealQuantityEnd(input);
+   });
+  }
+  grid.querySelectorAll('[data-quarter-value]').forEach(button=>button.hidden=!enabled);
+ }
+}
+configureZeussKeyboards();
+
 async function handleCountAction(event){
  const button=event.target.closest('[data-row-edit],[data-row-remove]');
  if(!button||button.disabled)return;
@@ -2365,6 +2392,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
     }
     unlock({type,username:user.email});
     document.body.dataset.companyName=company.data().name;
+    configureZeussKeyboards();
     const displayCompanyName=(/^zeus$/i.test(company.data().name.trim())?'Zeuss':company.data().name).replace(/distribusiones/gi,'Distribuciones');
     el('headerCompany').textContent=displayCompanyName;
     el('headerCompany').title=displayCompanyName;
