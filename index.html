@@ -547,17 +547,20 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
  body .app>.top>.cloud{grid-column:5!important;grid-row:1!important}
 }
 @media(max-width:1099px){body .app>.top>#menuToggle{width:22px;min-width:0;padding:4px 0;font-size:20px;margin:0}}
+</style><style id="inventory-history-style">#inventoryHistory{position:fixed;inset:0;z-index:7000;overflow:auto;background:#080808;padding:16px}.inventoryHistoryShell{max-width:1100px;margin:auto}.historyTop,.historyDateRow{display:flex;justify-content:space-between;align-items:center;gap:12px}.historyDateRow{justify-content:flex-start;margin-top:16px}#inventoryHistory label{display:block;font-weight:bold}#inventoryHistory input,#inventoryHistory select{background:#f5f5f5;color:#161616;padding:10px;border-radius:9px;border:1px solid #888;min-width:0;font:inherit}#inventoryHistory input[type=date]{display:block;margin-top:7px}#inventoryHistory .tablewrap{margin:14px 0}#inventoryHistory table{white-space:normal}#inventoryHistory td{overflow-wrap:anywhere}#inventoryHistory th{background:#b00017}#historyList{display:grid;gap:8px;margin-bottom:20px}.historyItem{text-align:left;padding:14px;border:1px solid #555}.historyTools{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}.historyPerson{padding:8px 0;border-bottom:1px solid #444}#historySavePanel{margin:14px 0}#historyTitle{line-height:1.4}#inventoryHistory #historyExport{margin-bottom:25px}@media(max-width:650px){#inventoryHistory{padding:12px}.historyTools{grid-template-columns:1fr 1fr}.historyTools input{grid-column:1/-1}#inventoryHistory table{font-size:12px}#inventoryHistory td,#inventoryHistory th{padding:9px 5px}.historyTop h2{font-size:20px}}#historySticky{position:sticky;top:0;z-index:5;background:#080808;padding:8px 0}#historyDetail .tablewrap{overflow:visible;border-radius:0}#historyHead th{position:sticky;top:var(--history-tools-height,100px);z-index:4;background:#b00017}#historyListStatus:empty{display:none}#historyTitle{margin-bottom:8px}#historyDetail table{table-layout:fixed}#historyHead th:nth-child(1){width:18%}#historyHead th:nth-child(2){width:34%}#historyHead th:nth-child(3){width:20%}#historyHead th:nth-child(4){width:14%}#historyHead th:nth-child(5){width:14%}
+#inventoryHistory{padding-top:0}.inventoryHistoryShell{padding-top:16px}@media(max-width:650px){.inventoryHistoryShell{padding-top:12px}}
+#padKeys button[data-pad="."],#workerPadKeys button[data-worker-pad="."],#v29EditPadKeys button[data-edit-pad="."]{grid-column:3;grid-row:5;font-size:28px}
 </style></head><body><div id="authGate"><div class="authCard"><div class="authBrand"><b>JU</b>DABINV</div><h2 id="authTitle">Configurar Superadministrador</h2><p class="authHint" id="authInfo">Primera apertura: crea tu cuenta principal. Se guardará únicamente en este navegador.</p><form id="authForm"><label for="authUser">Usuario</label><input id="authUser" required autocomplete="username" maxlength="40" placeholder="Tu nombre de usuario"><label for="authPass">Contraseña</label><input id="authPass" type="password" required autocomplete="new-password" placeholder="Tu contraseña"><div id="authConfirmWrap"><label for="authConfirm">Confirmar contraseña</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repite la contraseña"></div><label style="font-weight:normal"><input id="authShowPass" type="checkbox" style="display:inline;width:auto;margin-right:6px">Mostrar contraseña</label><p id="authError" class="authError" role="alert"></p><button class="authSubmit" id="authSubmit" type="submit">Crear cuenta de Superadministrador</button></form><p class="authHint">Importante: esta protección es local. No reemplaza la seguridad de Firebase ni impide que alguien con acceso al dispositivo manipule los archivos del navegador. No uses aquí una contraseña de otros servicios.</p></div></div><div class="app">
 <header class="top"><button class="hamb" id="menuToggle">☰</button><button type="button" class="headerOwner ownerButton" id="headerOwner" aria-label="Elegir conteo" aria-expanded="false">Principal ▾</button><span id="headerCompany" class="headerCompany"></span><div class="headerBrand"><div class="logo"><b>J.</b>D.B</div><div class="sub">Inventario</div><div class="desktopBrandSubtitle">Sistema de inventario y conteo de productos</div></div><span class="cloud" title="Sin conexión a Firebase">☁✕</span></header><div id="menu" class="menu" style="border-bottom:1px solid #555"><div class="baseMenuButtons"><button id="importBase" type="button"><span aria-hidden="true">📥</span>Importar</button><button id="exportBase" type="button"><span aria-hidden="true">📤</span>Exportar</button><button id="viewBase" type="button"><span aria-hidden="true">📋</span>Existencias</button><button id="cloudLogout" type="button" disabled><span aria-hidden="true">🚪</span>Cerrar sesión</button></div><input type="file" id="baseFile" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></div>
 <button type="button" id="authLogoutWorker">🚪 Cerrar sesión de colaborador</button><div id="ownerPicker" class="ownerPicker hidden"><div class="ownerPickerTitle"><strong>Inventario asignado</strong><button id="closeOwnerPicker" type="button" aria-label="Cerrar selector">✕</button></div><div class="accountStrip" id="accountStrip" aria-label="Seleccionar conteo"></div><p class="menuAccountsHint">Selecciona un conteo o usa ⋮ para editar su nombre.</p></div>
 <nav class="bottom"><button class="active" data-page="conteo"><span>⌂</span>Conteo</button><button data-page="consolidado"><span>▱</span>Consolidado</button><button data-page="colaboradores"><span>♧</span>Colaboradores</button><button data-page="ajustes"><span>⚙</span>Ajustes</button></nav>
 <div id="accountMenu" class="accountMenu hidden"><button id="accountRename" type="button">✎ Editar nombre</button><button id="accountArchive" type="button" class="danger">Eliminar perfil</button></div>
-<div id="baseManager" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:3px 0">Carga base</h2><button id="closeBase" type="button">✕ Cerrar</button></div><p class="note" id="baseInfo"></p><div class="baseForm"><div><label>CÓDIGO<input id="baseCode" autocomplete="off" placeholder="Código"></label></div><div><label>CÓDIGO DE BARRAS<input id="baseBarcode" autocomplete="off" placeholder="Código de barras"></label></div><div class="wide"><label>NOMBRE DEL PRODUCTO<input id="baseName" autocomplete="off" placeholder="Nombre del producto"></label></div><div><label>UNIDADES POR CAJA<input id="basePack" type="number" inputmode="numeric" min="1" placeholder="Ej. 30"></label></div><div><label>EXISTENCIAS (UNIDADES)<input id="baseStock" type="number" placeholder="0"></label></div></div><div class="baseFormActions"><button id="baseSave" type="button">💾 Guardar producto</button><button id="baseReset" type="button">Limpiar campos</button></div></div><div class="panel"><div class="label">Buscar en la base de productos</div><input id="baseSearch" class="baseSearchField" placeholder="Código, barras o nombre..."><p class="note">Desliza la tabla horizontalmente ↔ para consultar todas las columnas.</p><div class="tablewrap baseTableScroll" style="margin:0"><table><thead><tr><th>Código</th><th>Código de barras</th><th>Producto</th><th>Und./caja</th><th>Existencias (UND)</th><th>Acciones</th></tr></thead><tbody id="baseRows"></tbody></table></div></div></div><div id="conteo"><div class="panel"><div class="label">Código / Nombre</div><div class="searchrow"><input id="search" autocomplete="off" placeholder="▥  Escanear o buscar producto..."><button class="camera" id="scan">📷</button></div><div id="suggestions" class="suggestions hidden" role="listbox" aria-label="Productos encontrados"></div><p id="found" class="note"></p><div id="activeCountProfile" class="activeCountProfile" role="status">Principal</div><div class="quant"><div><label>Cajas</label><input id="boxes" class="num mathfield" type="text" inputmode="none" autocomplete="off" value=""></div><div><label>Unidades</label><input id="units" class="num mathfield" type="text" inputmode="none" autocomplete="off" value=""></div><button class="calcbutton" id="calcToggle" aria-label="Calculadora">▦</button><button id="add" class="primary addSquare" aria-label="Agregar al conteo">+</button></div><div id="numberPad" class="numberPad hidden"><div class="padTitle">Teclado numérico · <span id="padTarget">Cajas</span></div><div class="padGrid" id="padKeys"></div></div></div>
+<div id="baseManager" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:3px 0">Carga base</h2><button id="closeBase" type="button">✕ Cerrar</button></div><p class="note" id="baseInfo"></p><div class="baseForm"><div><label>CÓDIGO<input id="baseCode" autocomplete="off" placeholder="Código"></label></div><div><label>CÓDIGO DE BARRAS<input id="baseBarcode" autocomplete="off" placeholder="Código de barras"></label></div><div class="wide"><label>NOMBRE DEL PRODUCTO<input id="baseName" autocomplete="off" placeholder="Nombre del producto"></label></div><div><label>UNIDADES POR CAJA<input id="basePack" type="number" inputmode="numeric" min="1" placeholder="Ej. 30"></label></div><div><label>EXISTENCIAS (UNIDADES)<input id="baseStock" type="number" step="any" placeholder="0"></label></div></div><div class="baseFormActions"><button id="baseSave" type="button">💾 Guardar producto</button><button id="baseReset" type="button">Limpiar campos</button></div></div><div class="panel"><div class="label">Buscar en la base de productos</div><input id="baseSearch" class="baseSearchField" placeholder="Código, barras o nombre..."><p class="note">Desliza la tabla horizontalmente ↔ para consultar todas las columnas.</p><div class="tablewrap baseTableScroll" style="margin:0"><table><thead><tr><th>Código</th><th>Código de barras</th><th>Producto</th><th>Und./caja</th><th>Existencias (UND)</th><th>Acciones</th></tr></thead><tbody id="baseRows"></tbody></table></div></div></div><div id="conteo"><div class="panel"><div class="label">Código / Nombre</div><div class="searchrow"><input id="search" autocomplete="off" placeholder="▥  Escanear o buscar producto..."><button class="camera" id="scan">📷</button></div><div id="suggestions" class="suggestions hidden" role="listbox" aria-label="Productos encontrados"></div><p id="found" class="note"></p><div id="activeCountProfile" class="activeCountProfile" role="status">Principal</div><div class="quant"><div><label>Cajas</label><input id="boxes" class="num mathfield" type="text" inputmode="none" autocomplete="off" value=""></div><div><label>Unidades</label><input id="units" class="num mathfield" type="text" inputmode="none" autocomplete="off" value=""></div><button class="calcbutton" id="calcToggle" aria-label="Calculadora">▦</button><button id="add" class="primary addSquare" aria-label="Agregar al conteo">+</button></div><div id="numberPad" class="numberPad hidden"><div class="padTitle">Teclado numérico · <span id="padTarget">Cajas</span></div><div class="padGrid" id="padKeys"></div></div></div>
 <div class="panel hidden" id="calculator"><div class="label">Calculadora</div><input id="expr" class="num" placeholder="0"><div class="calcgrid" id="calcKeys"></div><p class="note">El resultado se coloca en el último campo seleccionado.</p></div>
 <div class="sectionhead"><span id="recentCountTotals" class="recentCountTotals"></span></div><div class="countTools" data-count-tools="recent"><input type="search" aria-label="Buscar producto contado" placeholder="Buscar…"><div class="countFilters"><button type="button" data-count-filter="todos" aria-pressed="true">Todos</button><button type="button" data-count-filter="sobrantes" aria-pressed="false">Sobrantes</button><button type="button" data-count-filter="faltantes" aria-pressed="false">Faltantes</button><button type="button" data-count-filter="iguales" aria-pressed="false">Iguales</button></div><button id="viewAll" type="button" aria-label="Ver todos los conteos" title="Ver todos los conteos">↗</button></div><div class="tablewrap countTable"><table><thead><tr><th>Código</th><th>Producto</th><th>CJ / UND</th><th id="countBase">Base</th><th id="countDifference">Dif.</th></tr></thead><tbody id="countRows"></tbody></table></div>
 <div class="actions fixedActions"><button id="sync" class="blue" hidden><span>☁⇧</span>Sincronizar<br>en la nube</button><button id="export" class="green"><span>📗</span>Exportar<br>Excel</button><button id="clear"><span>🗑</span>Limpiar<br>conteo</button><button id="finishCurrentCount" type="button"><span>✓</span>Finalizar<br>conteo</button></div></div>
 <div id="consolidado" class="hidden">
-<div class="panel v46Header"><h2>Consolidado</h2><div class="compareTabs v46Tabs"><button id="tabWorkers" class="chosen" type="button">Conteos</button><button id="tabStock" type="button">General</button><button type="button" id="toggleWorker" aria-expanded="false" aria-controls="workerEntry">＋ Agregar conteo ▾</button></div></div>
+<div class="panel v46Header"><h2>Consolidado</h2><div class="compareTabs v46Tabs"><button id="tabWorkers" class="chosen" type="button">Conteos</button><button id="tabStock" type="button">General</button><button type="button" id="toggleWorker" aria-expanded="false" aria-controls="workerEntry">Historial</button></div></div>
 <div class="panel compactEntry" id="workerEntry" hidden><div class="label">Agregar conteo de colaborador</div><div class="entry"><select id="workerName" aria-label="Seleccionar colaborador"><option value="">Sin colaboradores creados</option></select><div class="workerPicker"><input id="workerProductSearch" type="text" autocomplete="off" placeholder="Buscar código o producto..." aria-label="Buscar producto"><div id="workerProductSuggestions" class="suggestions hidden"></div><select id="workerProduct" class="hidden" aria-label="Producto seleccionado"></select></div><input id="workerBoxes" type="text" inputmode="none" autocomplete="off" readonly value="0" placeholder="Cajas" aria-label="Cajas"><input id="workerUnits" type="text" inputmode="none" autocomplete="off" readonly value="0" placeholder="Unidades" aria-label="Unidades"></div><div id="workerNumberPad" class="numberPad hidden"><div class="padTitle">Teclado numérico · <span id="workerPadTarget">Cajas</span></div><div class="padGrid" id="workerPadKeys"></div></div><button id="addWorker" class="primary">+ Agregar conteo de colaborador</button></div>
 <div class="panel compactEntry" id="stockEntry" hidden><div class="label">Existencias de prueba (en unidades)</div><div class="entry"><select id="stockProduct"></select><input id="stockUnits" type="number" min="0" step="1" placeholder="Existencias"></div><button id="setStock" class="primary">Guardar existencias</button></div>
 <div class="filters" id="filters" role="group" aria-label="Combinar filtros de diferencias"><button class="selected" aria-pressed="true" data-filter="todos">Todos</button><button aria-pressed="false" data-filter="sobrantes">Sobrantes</button><button aria-pressed="false" data-filter="iguales">Iguales</button><button aria-pressed="false" data-filter="faltantes">Faltantes</button></div><input class="whiteSearch" id="compareSearch" placeholder="Buscar código o producto...">
@@ -587,6 +590,7 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
 <div id="allCompareView" class="hidden" role="dialog" aria-modal="true" aria-label="Comparativo completo"><div class="allCountsTop"><h2 id="allCompareTitle">Consolidado completo</h2><button id="closeAllCompare" type="button">✕ Cerrar</button></div><div class="allCountsBody"><p id="allCompareInfo" class="note"></p><div class="tablewrap comparison v16Table allCompareTable"><table><thead id="allCompareHead"></thead><tbody id="allCompareRows"></tbody></table></div></div></div>
 <div id="allCountsView" class="hidden" role="dialog" aria-modal="true" aria-label="Todos los conteos"><div class="allCountsTop"><h2>Todos los conteos</h2><button id="closeAllCounts" type="button">✕ Cerrar</button></div><div class="allCountsBody"><p id="allCountsOwner" class="note"></p><p id="allCountsTotal" class="note"></p><div class="countTools" data-count-tools="all"><input type="search" aria-label="Buscar producto contado" placeholder="Buscar…"><div class="countFilters"><button type="button" data-count-filter="todos" aria-pressed="true">Todos</button><button type="button" data-count-filter="sobrantes" aria-pressed="false">Sobrantes</button><button type="button" data-count-filter="faltantes" aria-pressed="false">Faltantes</button><button type="button" data-count-filter="iguales" aria-pressed="false">Iguales</button></div></div><div class="tablewrap"><table><thead><tr><th>Código</th><th>Producto</th><th>CJ / UND</th><th id="allCountBase">Base</th><th id="allCountDifference">Dif.</th></tr></thead><tbody id="allCountsRows"></tbody></table></div></div></div>
 <div id="v18Modal" class="v18Overlay hidden" role="dialog" aria-modal="true" aria-labelledby="v18EditTitle"><div class="v18Dialog"><h2 id="v18EditTitle">Editar conteo</h2><div id="v18EditWho" style="font-weight:bold"></div><p id="v18EditProduct" style="color:#bbb;margin:5px 0 15px"></p><label class="v18Field" for="v18EditBoxes">CJ · CAJAS</label><input id="v18EditBoxes" type="text" inputmode="none" autocomplete="off"><label class="v18Field" for="v18EditUnits">UND · UNIDADES</label><input id="v18EditUnits" type="text" inputmode="none" autocomplete="off"><div id="v29EditPad" class="numberPad"><div class="padTitle">Teclado numérico · <span id="v29EditPadTarget">Cajas</span></div><div class="padGrid" id="v29EditPadKeys"></div></div><p class="note">Si ambas cantidades quedan en cero, el colaborador no aparecerá en el detalle.</p><div class="v18Buttons"><button type="button" id="v18Cancel">Cancelar</button><button type="button" id="v18Save">Guardar</button></div></div></div>
+<div id="inventoryHistory" class="hidden" role="dialog" aria-modal="true" aria-label="Historial de inventarios"><div class="inventoryHistoryShell"><div class="historyTop"><h2>Historial de inventarios</h2><button type="button" id="historyClose">✕ Cerrar</button></div><section id="historySavePanel" class="panel" hidden><h3>Guardar consolidado por fecha</h3><label>Fecha del inventario <input type="date" id="historySaveDate" required></label><p class="note">Guarda todos los productos, existencias y el detalle por persona, aunque tengas filtros activos.</p><button type="button" class="primary" id="historySave">Guardar copia en Firebase</button><p id="historySaveStatus" role="status" class="note"></p></section><div class="historyDateRow"><label>Consultar fecha <input id="historyDate" type="date" required></label><button type="button" id="historyReload">Consultar</button></div><p id="historyListStatus" role="status" class="note"></p><div id="historyList"></div><section id="historyDetail" hidden><h3 id="historyTitle"></h3><p id="historyMeta" class="note" hidden></p><div class="historyTools" id="historySticky"><select id="historyScope" aria-label="Tipo de consulta"><option value="workers">Conteos</option><option value="stock">General</option></select><select id="historyFilter" aria-label="Filtrar historial"><option value="todos">Todos</option><option value="faltantes">Faltantes (+)</option><option value="sobrantes">Sobrantes (−)</option><option value="iguales">Iguales</option></select><input id="historySearch" type="search" placeholder="Código o producto…" aria-label="Buscar en historial"></div><div class="tablewrap"><table><thead id="historyHead"></thead><tbody id="historyRows"></tbody></table></div><button type="button" id="historyMore" hidden>Ver más productos</button><button type="button" id="historyExport" class="primary">Exportar esta consulta</button></section></div></div>
 <script>
 /* V57: separación local por empresa. Se intercambian únicamente las claves de inventario; credenciales aparte. */
 window.JUDA_COMPANY_KEY='judabinv_v57_companies';
@@ -617,13 +621,16 @@ window.judaRestore=o=>{judaInventoryKeys().forEach(k=>localStorage.removeItem(k)
 <script>
 const $=id=>document.getElementById(id),prefix='judabinv_v2_',sample=[{code:'163-18',name:'COCA-COLA 350ML VIR(30)'},{code:'205-67',name:'SPRITE LL 350ML VIR(30)'},{code:'100-24',name:'QUATRO CHOICE 350ML'},{code:'300-11',name:'AGUA BRISA 280ML PET'}];let base='Inventario asignado',products=JSON.parse(localStorage.getItem(prefix+'products')||'null')||sample,counts=[],last='units',role='admin',filter=new Set(),activeSection=0;
 const sections=[{name:'Bodega',person:'Colaborador 01',status:'En proceso'},{name:'Isla',person:'Colaborador 02',status:'Finalizada'},{name:'P. de venta',person:'Colaborador 03',status:'Pendiente'},{name:'Estantería 1',person:'Colaborador 04',status:'Finalizada'}];
+function isQuarterQuantity(value,allowNegative=false){return typeof value==='number'&&Number.isFinite(value)&&(Number.isSafeInteger(value)||Number.isSafeInteger(value*4))&&(allowNegative||value>=0)}
+function isUnitQuantity(value,allowNegative=false){return unitsOnly?isQuarterQuantity(value,allowNegative):Number.isSafeInteger(value)&&(allowNegative||value>=0)}
+function quantityMessage(){return unitsOnly?'Usa unidades enteras o cuartos: 0.25, 0.50, 0.75.':'Usa cantidades enteras no negativas.'}
 function consolidateCounts(rows){
  const byCode=new Map();
  for(const row of rows){
   if(!row || row.code==null) continue;
   const code=String(row.code).trim();
   const b=Number(row.boxes),u=Number(row.units);
-  if(!code || !Number.isSafeInteger(b) || !Number.isSafeInteger(u) || b<0 || u<0) continue;
+  if(!code || !Number.isSafeInteger(b) || !isQuarterQuantity(u) || b<0 || u<0) continue;
   if(byCode.has(code)){
    const existing=byCode.get(code);
    existing.boxes+=b;existing.units+=u;
@@ -735,7 +742,7 @@ function cloudState(ok){
  indicator.style.color=ready?'#63e889':'#ff7777';
 }
 window.addEventListener('offline',()=>cloudState(false));
-let unitsOnly=false; let clearCloudCount; let demoAccount; let saveCloudCount; let updateCloudCount; let importCloudBase; let importingBase=false;
+let unitsOnly=false; let clearCloudCount; let demoAccount; let saveCloudCount; let updateCloudCount; let importCloudBase; let importingBase=false; let saveCloudProduct,saveCloudHistory,listCloudHistory,readCloudHistory; let historyCompanyId="",historyCompanyName="";
 function canEditDemoRow(row){
  return Boolean(!row?.pending && row?.version && demoAccount && (demoAccount.role==='admin' || row.createdBy===demoAccount.uid));
 }
@@ -827,9 +834,9 @@ function stockFor(r,indexedProduct){
  const p=indexedProduct??products.find(p=>String(p.code)===String(r.code));
  // Existencias siempre en unidades, provenientes de la base de productos o del dato de prueba.
  for(const v of [p?.existencias,p?.existenciasUnidades,p?.stockUnits,p?.stock,p?.existence]){
-  if(v!==undefined&&v!==null&&String(v).trim()!==''&&Number.isSafeInteger(Number(v)))return Number(v);
+  if(v!==undefined&&v!==null&&String(v).trim()!==''&&isUnitQuantity(Number(v),true))return Number(v);
  }
- return Number.isSafeInteger(stocks[r.code])?stocks[r.code]:0;
+ return isUnitQuantity(stocks[r.code],true)?stocks[r.code]:0;
 }
 let knownCloudProfiles;
 function v49KnownWorker(w){if(w.personId&&knownCloudProfiles?.has(w.personId))return true;const person=v36People.find(p=>p.id===w.personId);return !!person || (!w.personId && v36People.some(p=>p.name.trim().toLowerCase()===String(w.person||'').trim().toLowerCase()));}
@@ -899,7 +906,7 @@ function openEdit(kind,id){
 }
 // V29: teclado propio en edición de principal y colaboradores.
 let v29ActiveEdit='v18EditBoxes';
-const v29EditKeys=['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','⌫','+','=','Enter'];
+const v29EditKeys=['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','⌫','+','=','.', 'Enter'];
 $('v29EditPadKeys').innerHTML=v29EditKeys.map(k=>'<button type="button" data-edit-pad="'+k+'">'+k+'</button>').join('');
 function v29SelectEditField(id){
  v29ActiveEdit=id;
@@ -935,7 +942,7 @@ $('v18Save').onclick=async()=>{
  const row=[...workerRows,...principalCounts].find(item=>item.id===editTarget?.id);
  if(button.disabled||!canEditDemoRow(row))return;
  const b=unitsOnly?0:evalMath($('v18EditBoxes').value), u=evalMath($('v18EditUnits').value);
- if(![b,u].every(n=>Number.isSafeInteger(n)&&n>=0))return alert('Ingresa cantidades enteras no negativas.');
+ if(!Number.isSafeInteger(b)||b<0||!isUnitQuantity(u))return alert(quantityMessage());
  const editPack=row.pack??packFor(row);
  const {boxes,units}=normalizedQty(b,u,editPack);
  button.disabled=true;
@@ -1000,19 +1007,19 @@ $('compareRows').onclick=e=>{
  expandedCompareCode=expandedCompareCode===btn.dataset.expandCode?null:btn.dataset.expandCode;renderCompare();
 };
 function toggleEntry(which){if(which==='workerEntry')v47RefreshWorkerPicker();const other=which==='workerEntry'?'stockEntry':'workerEntry';$(other).hidden=true;$(which).hidden=!$(which).hidden;const btn=$('toggleWorker');btn.setAttribute('aria-expanded',String(!$('workerEntry').hidden));btn.classList.toggle('opened',!$('workerEntry').hidden);if(!$(which).hidden)$(which).scrollIntoView({behavior:'smooth',block:'nearest'});}
-$('toggleWorker').onclick=()=>toggleEntry('workerEntry');
+$('toggleWorker').onclick=()=>showInventoryHistory();
 $('tabWorkers').onclick=()=>{compareTab='workers';renderCompare()};$('tabStock').onclick=()=>{compareTab='stock';renderCompare()};
 $('addWorker').onclick=()=>{
  const selectedPerson=v36People.find(x=>x.id===$('workerName').value);if(!selectedPerson)return alert('Primero crea un colaborador desde el selector rojo de la parte superior.');const person=selectedPerson.name,code=$('workerProduct').value;
  let b=evalMath($('workerBoxes').value),u=evalMath($('workerUnits').value);
  const p=products.find(p=>String(p.code)===code);
- if(!person||!p||![b,u].every(n=>Number.isSafeInteger(n)&&n>=0)||b+u===0)
+ if(!person||!p||!Number.isSafeInteger(b)||b<0||!isUnitQuantity(u)||b+u===0)
    return alert('Ingresa colaborador, producto y cantidades enteras positivas.');
  // Acumular únicamente registros pendientes del MISMO colaborador y producto.
  // Los registros ya incorporados al principal permanecen intactos para evitar duplicados.
  const existing=workerRows.find(w=>!mergedIds.includes(w.id)&&String(w.code)===String(code)&&(w.personId===selectedPerson.id||(!w.personId&&String(w.person).trim().toLocaleLowerCase()===person.toLocaleLowerCase())));
  if(existing){
-   if(!Number.isSafeInteger(Number(existing.boxes)+b)||!Number.isSafeInteger(Number(existing.units)+u))
+   if(!Number.isSafeInteger(Number(existing.boxes)+b)||!isUnitQuantity(Number(existing.units)+u))
      return alert('La cantidad acumulada supera el límite permitido.');
    existing.boxes=Number(existing.boxes)+b;existing.units=Number(existing.units)+u;
  }else workerRows.push({id:'w'+Date.now()+Math.random().toString(36).slice(2),person,personId:selectedPerson.id,code,name:p.name,boxes:b,units:u});
@@ -1022,8 +1029,8 @@ $('addWorker').onclick=()=>{
  persistV14();
 };
 $('workerDetail').onclick=e=>{let edit=e.target.closest('[data-edit-worker]');if(edit){editWorker(edit.dataset.editWorker);return}let b=e.target.closest('[data-delete-worker]');if(!b)return;let id=b.dataset.deleteWorker;if(mergedIds.includes(id))return alert('Este registro histórico está incluido en el principal; no se puede quitar sin ajustar el principal.');if(confirm('¿Quitar este registro de colaborador?')){workerRows=workerRows.filter(w=>w.id!==id);persistV14();if(v36Selected!=='principal')v36Switch(v36Selected)}};
-$('setStock').onclick=()=>{let code=$('stockProduct').value,n=Number($('stockUnits').value);if(!code||!Number.isSafeInteger(n)||n<0||$('stockUnits').value.trim()==='')return alert('Ingresa existencias enteras no negativas.');stocks[code]=n;persistV14()};
-$('saveCompare').onclick=()=>{try{localStorage.setItem(v14key,JSON.stringify({workers:workerRows,stocks}));localStorage.setItem(v14key+'_snapshot',JSON.stringify({date:new Date().toISOString(),workers:workerRows,stocks,principal:principalCounts,mergedIds}));$('saveStatus').textContent='Consolidado guardado en este navegador: '+new Date().toLocaleString('es-CO');alert('Consolidado guardado en este dispositivo.')}catch{alert('No fue posible guardar. Revisa el almacenamiento del navegador.')}};
+$('setStock').onclick=()=>{let code=$('stockProduct').value,n=Number($('stockUnits').value);if(!code||!isUnitQuantity(n)||$('stockUnits').value.trim()==='')return alert('Ingresa existencias enteras no negativas.');stocks[code]=n;persistV14()};
+$('saveCompare').onclick=()=>showInventoryHistory(true);
 $('clearWorkers').onclick=()=>{if(confirm('¿Eliminar los registros de colaboradores que NO se han sumado?')){workerRows=workerRows.filter(w=>mergedIds.includes(w.id));persistV14();if(v36Selected!=='principal')v36Switch(v36Selected)}};
 function page(name){if(name==='colaboradores'){renderSections();setTimeout(()=>{if(typeof window.v60RenderAccess==='function')window.v60RenderAccess()},0)}hideIntegratedPads();$('ownerPicker').classList.add('hidden');$('headerOwner').setAttribute('aria-expanded','false');$('baseManager').classList.add('hidden');if(role==='worker'&&['consolidado','colaboradores'].includes(name)){alert('Esta sección es solo para administradores.');return}['conteo','consolidado','colaboradores','ajustes'].forEach(id=>$(id).classList.toggle('hidden',id!==name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name))}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
@@ -1060,9 +1067,9 @@ $('search').addEventListener('pointerdown',()=>{
 $('search').addEventListener('click',()=>{
   if(document.activeElement!==$('search'))$('search').focus();
 });
-$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();let p=product()||products.find(p=>(p.code+' '+p.name).toLowerCase().includes($('search').value.trim().toLowerCase()));if(p)selectProduct(p)}});function evalMath(value){if(String(value).trim()==='')return 0;let expr=String(value).trim().replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');if(!/^[0-9+*/().\\s-]+$/.test(expr)||!expr||expr.length>90)return NaN;try{let v=Function('"use strict";return ('+expr+')')();return Number.isSafeInteger(v)&&v>=0?v:NaN}catch{return NaN}}
-function commit(id){let v=evalMath($(id).value);if(!Number.isFinite(v)){alert('Operación inválida. Usa resultados enteros no negativos.');return false}$(id).value=String(v);return true}
-const pad=['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','⌫','+','=','Enter'];
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();let p=product()||products.find(p=>(p.code+' '+p.name).toLowerCase().includes($('search').value.trim().toLowerCase()));if(p)selectProduct(p)}});function evalMath(value){if(String(value).trim()==='')return 0;let expr=String(value).trim().replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-').replaceAll(',','.');if(!/^[0-9+*/().\s-]+$/.test(expr)||!expr||expr.length>90)return NaN;try{let v=Function('"use strict";return ('+expr+')')();return isUnitQuantity(v)?v:NaN}catch{return NaN}}
+function commit(id){let v=evalMath($(id).value);if(!Number.isFinite(v)){alert('Operación inválida. '+quantityMessage());return false}$(id).value=String(v);return true}
+const pad=['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','⌫','+','=','.', 'Enter'];
 $('padKeys').innerHTML=pad.map(k=>'<button type="button" data-pad="'+k+'">'+k+'</button>').join('');
 
 // V24: buscador compacto para elegir producto sin abrir el selector gigante de Android.
@@ -1113,7 +1120,7 @@ function revealQuantityEnd(input){
 });
 $('padKeys').onclick=e=>{let k=e.target.closest('[data-pad]')?.dataset.pad;if(!k)return;let input=$(last);if(k==='Enter'){advance();return}if(k==='C'){input.value='';return}if(k==='='){commit(last);return}if(k==='⌫'){input.value=input.value.slice(0,-1);return}if((input.value===''||input.value==='0')&&/^[0-9]$/.test(k))input.value=k;else input.value+=k;input.focus({preventScroll:true})};
 
-$('add').onclick=async()=>{let p=product(),b=unitsOnly?0:evalMath($('boxes').value),u=evalMath($('units').value);if(teamStatuses[v36Selected]==='Finalizado')return alert('Este conteo está finalizado. Pulsa Reabrir conteo para agregar registros.');if(!p)return alert('Selecciona un producto de la lista.');if(!Number.isInteger(b)||!Number.isInteger(u)||b<0||u<0||b+u===0)return alert('Ingresa cajas o unidades enteras y positivas.');const code=String(p.code).trim();
+$('add').onclick=async()=>{let p=product(),b=unitsOnly?0:evalMath($('boxes').value),u=evalMath($('units').value);if(teamStatuses[v36Selected]==='Finalizado')return alert('Este conteo está finalizado. Pulsa Reabrir conteo para agregar registros.');if(!p)return alert('Selecciona un producto de la lista.');if(!Number.isSafeInteger(b)||b<0||!isUnitQuantity(u)||b+u===0)return alert(quantityMessage());const code=String(p.code).trim();
 if(b>0&&u>0&&packFor(p)===1)return alert('Este producto tiene 1 unidad por caja en la carga base. Verifica su empaque antes de mezclar cajas y unidades.');
 ({boxes:b,units:u}=normalizedQty(b,u,packFor(p)));
 const button = $('add');
@@ -1138,8 +1145,8 @@ try {
  button.disabled = false;
 }
 };
-$('calcToggle').onclick=()=>$('calculator').classList.toggle('hidden');$('calcKeys').innerHTML=['7','8','9','÷','4','5','6','×','1','2','3','−','0','C','=','+'].map(k=>`<button data-key="${k}">${k}</button>`).join('');
-$('calcKeys').onclick=e=>{let k=e.target.dataset.key;if(!k)return;let x=$('expr');if(k==='C')return x.value='';if(k==='='){let v=x.value.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-');if(!/^[0-9+\-*/ ()]+$/.test(v))return alert('Operación no válida');try{let z=Function('"use strict";return ('+v+')')();if(!Number.isInteger(z)||z<0)throw Error();x.value=z;$(last).value=z}catch{alert('El resultado debe ser entero y no negativo')}return}x.value+=k};
+$('calcToggle').onclick=()=>$('calculator').classList.toggle('hidden');$('calcKeys').innerHTML=['7','8','9','÷','4','5','6','×','1','2','3','−','0','C','=','+','.'].map(k=>`<button data-key="${k}">${k}</button>`).join('');
+$('calcKeys').onclick=e=>{let k=e.target.dataset.key;if(!k)return;let x=$('expr');if(k==='C')return x.value='';if(k==='='){const z=evalMath(x.value);if(!Number.isFinite(z))return alert(quantityMessage());x.value=String(z);$(last).value=String(z);return}x.value+=k};
 $('clear').onclick=async()=>{
  const rows=v36ActiveRows().filter(row=>canEditDemoRow(row)&&(row.boxes||row.units));
  if(!rows.length)return alert('Este perfil no tiene conteos propios para limpiar.');
@@ -1497,17 +1504,18 @@ $('baseRows').onclick=e=>{
  if(del){if(!confirm('¿Eliminar '+p.code+' · '+p.name+' de la carga base? Los conteos registrados se conservarán.'))return;products=products.filter(x=>String(x.code)!==code);delete stocks[code];persistV14();saveBaseProducts();if(baseEditingCode===code)resetBaseForm();return}
  baseEditingCode=code;$('baseCode').value=p.code;$('baseBarcode').value=p.barcode||'';$('baseName').value=p.name;$('basePack').value=p.unitsPerBox??packFor(p)??'';$('baseStock').value=stockFor(p);$('baseSave').textContent='💾 Guardar cambios';$('baseCode').scrollIntoView({behavior:'smooth',block:'center'});
 };
-$('baseSave').onclick=()=>{
- const code=$('baseCode').value.trim(),barcode=$('baseBarcode').value.trim(),name=$('baseName').value.trim(),packText=$('basePack').value.trim(),stockText=$('baseStock').value.trim();
- if(!code||!name)return alert('Ingresa código y nombre del producto.');
- const pack=Number(packText),stock=Number(stockText);
- if(packText&&!Number.isSafeInteger(pack)||packText&&pack<=0)return alert('Unidades por caja debe ser un entero positivo.');
- if(!/^\d+$/.test(stockText)||!Number.isSafeInteger(stock))return alert('Existencias debe ser un entero igual o mayor a cero.');
+$('baseSave').onclick=async()=>{
+ const button=$('baseSave');if(button.disabled)return;
+ const code=$('baseCode').value.trim(),barcode=$('baseBarcode').value.trim(),name=$('baseName').value.trim(),packText=$('basePack').value.trim(),stockText=$('baseStock').value.trim(),pack=unitsOnly?1:Number(packText),stock=Number(stockText.replace(',','.'));
+ if(!code||code.length>80||!name||name.length>300)return alert('Revisa el código y el nombre (máximo 300 caracteres).');
+ if(barcode.length>128)return alert('El código de barras admite máximo 128 caracteres.');
+ if(!Number.isSafeInteger(pack)||pack<1||pack>1000000)return alert('Unidades por caja debe ser un entero positivo.');
+ if(!/^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(stockText)||!isUnitQuantity(stock,true))return alert(unitsOnly?'Existencias admite enteros o cuartos (0.25, 0.50, 0.75), también negativos.':'Existencias debe ser un número entero; puede ser negativo.');
  if(products.some(p=>String(p.code)===code&&String(p.code)!==baseEditingCode))return alert('Ya existe un producto con ese código.');
- const previous=products.find(p=>String(p.code)===baseEditingCode);
- if(previous){if(code!==baseEditingCode&&principalCounts.some(c=>String(c.code)===baseEditingCode)||code!==baseEditingCode&&workerRows.some(w=>String(w.code)===baseEditingCode))return alert('Este producto tiene conteos. Conserva el código para no desvincularlos.');Object.assign(previous,{code,barcode,name,existencias:stock});if(packText)previous.unitsPerBox=pack;else delete previous.unitsPerBox;if(code!==baseEditingCode){delete stocks[baseEditingCode]}}
- else products.push({code,barcode,name,unitsPerBox:packText?pack:undefined,existencias:stock});
- stocks[code]=stock;persistV14();saveBaseProducts();resetBaseForm();alert('Producto guardado en este dispositivo.');
+ const previous=products.find(p=>String(p.code)===baseEditingCode);button.disabled=true;const label=button.textContent;button.textContent='Guardando en Firebase…';
+ try{if(!saveCloudProduct)throw Error('Abre la empresa como administrador para guardar cambios.');const saved=await saveCloudProduct({code,barcode,name,unitsPerBox:pack,existencias:stock},previous);const index=products.findIndex(p=>String(p.code)===code);if(index<0)products.push(saved);else products[index]=saved;stocks[code]=stock;saveBaseProducts();resetBaseForm();if($('demoStatus'))$('demoStatus').textContent='Producto '+code+' guardado en Firebase.';alert('Producto guardado en Firebase.');}
+ catch(error){alert(error.code==='permission-denied'?'Firebase no autorizó los cambios. Publica las reglas actualizadas.':error.message);button.textContent=label}
+ finally{button.disabled=false}
 };
 $('importBase').onclick=()=>{$('menu').classList.remove('open');$('baseFile').click()};
 function parseCSV(text){
@@ -1542,6 +1550,7 @@ function parseStockCell(value){
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text))return null;
  const number=Number(text);
  if(!Number.isFinite(number)||Math.abs(number)>Number.MAX_SAFE_INTEGER)return null;
+ if(unitsOnly)return isQuarterQuantity(number,true)?(number===0?0:number):null;
  const rounded=Math.round(number);
  return Number.isSafeInteger(rounded)?(rounded===0?0:rounded):null;
 }
@@ -1606,7 +1615,7 @@ $('baseFile').onchange=async e=>{
   if(rows.length<1)throw Error('El archivo está vacío.');
   const {result,invalid,duplicates}=importRowsToProducts(rows);
   if(invalid||duplicates)throw Error('Corrige '+invalid+' campos inválidos y '+duplicates+' códigos duplicados antes de importar.');
-  if(!confirm('¿Cargar '+result.length+' productos y sus existencias en Firestore? Las existencias decimales se redondean a la unidad más cercana.'))return;
+  if(!confirm('¿Cargar '+result.length+' productos y sus existencias en Firestore? '+(unitsOnly?'Las existencias admiten cuartos y se conservarán sin redondear.':'Las existencias decimales se redondean a la unidad más cercana.')+''))return;
   cloudState(false);
  const packConflicts=await importCloudBase(result);
  cloudState(navigator.onLine);
@@ -1617,6 +1626,59 @@ $('baseFile').onchange=async e=>{
  }catch(err){alert('No se pudo importar: '+err.message+'\n\nAdmite Excel XLSX/XLS o CSV con Código, Código de barras, Producto, Unidades por caja y Existencias.');} finally {importingBase=false;}
 };
 $('exportBase').onclick=()=>{csv([['Código','Código de barras','Producto',...(unitsOnly?[]:['Unidades por caja']),'Existencias'],...products.map(p=>[p.code,p.barcode??'',p.name,...(unitsOnly?[]:[packFor(p)??'']),stockFor(p)])],'JUDABINV_Carga_Base.csv');$('menu').classList.remove('open')};
+
+function historyDateToday(){const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
+function makeHistorySnapshot(date){
+ const cleanRow=row=>({id:String(row.id??''),person:row.person||'Principal',personId:row.personId??'principal',code:String(row.code),boxes:Number(row.boxes)||0,units:Number(row.units)||0,pack:row.pack??null,includedInPrincipal:mergedIds.includes(row.id)});
+ return {schema:1,archiveId:crypto.randomUUID(),companyId:historyCompanyId,companyName:historyCompanyName,mode:unitsOnly?'units':'boxes',date,savedAt:new Date().toISOString(),scope:compareTab,rows:compareData().map(row=>({...row,detail:[...principalCounts.filter(p=>String(p.code)===row.code&&(p.boxes||p.units)).map(p=>cleanRow({...p,person:'Principal'})),...row.detail.map(cleanRow)]}))};
+}
+function historyChunks(text){const out=[];let current='';for(const char of text){if(current.length+char.length>40000){out.push(current);current=''}current+=char}if(current)out.push(current);return out}
+async function historyDigest(text){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')}
+let historyDraft=null,historyBusy=false,historySelected=null,historyGeneration=0,historyExpanded=null,historyRenderLimit=200;
+function showInventoryHistory(save=false){
+ if(role!=='admin')return alert('El historial es solo para administradores.');
+ hideIntegratedPads();historyDraft=null;historySelected=null;historyExpanded=null;
+ $('inventoryHistory').classList.remove('hidden');$('historyDate').value=historyDateToday();$('historySaveDate').value=historyDateToday();$('historySavePanel').hidden=!save;$('historyDetail').hidden=true;$('historySaveStatus').textContent='';$('historySaveDate').disabled=false;
+ void loadInventoryHistory();
+}
+async function loadInventoryHistory(){
+ const generation=++historyGeneration,date=$('historyDate').value;
+ $('historyList').replaceChildren();$('historyListStatus').textContent='Consultando esta fecha…';historySelected=null;$('historyDetail').hidden=true;
+ try{if(!listCloudHistory)throw Error('Abre una empresa como administrador para consultar el historial.');if(!date)throw Error('Selecciona una fecha.');const items=await listCloudHistory(date);if(generation!==historyGeneration)return;
+ $('historyListStatus').textContent=items.length?items.length+' consolidados guardados.':'No hay consolidados guardados para esta fecha.';
+ for(const item of items){const button=document.createElement('button');button.type='button';button.className='historyItem';button.dataset.historyId=item.id;const time=item.createdAt?.toDate?.()??new Date(item.savedAt??Date.now());button.textContent=time.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+item.rowCount+' productos · '+(item.mode==='units'?'Unidades':'Cajas y unidades');button.onclick=()=>void openInventoryHistory(item.id);$('historyList').append(button)}
+ }catch(error){if(generation===historyGeneration)$('historyListStatus').textContent=error.code==='permission-denied'?'Firebase no autorizó el historial. Publica las reglas actualizadas.':error.message}
+}
+async function openInventoryHistory(id){
+ const generation=++historyGeneration;$('historyListStatus').textContent='Abriendo copia guardada…';historySelected=null;$('historyDetail').hidden=true;
+ try{const snapshot=await readCloudHistory(id);if(generation!==historyGeneration)return;historySelected=snapshot;historyExpanded=null;historyRenderLimit=200;$('historyScope').value=snapshot.scope==='stock'?'stock':'workers';$('historySearch').value='';$('historyFilter').value='todos';$('historyDetail').hidden=false;$('historyListStatus').textContent='';renderInventoryHistory();}
+ catch(error){if(generation===historyGeneration)$('historyListStatus').textContent=error.code==='permission-denied'?'Firebase no autorizó abrir esta copia.':error.message}
+}
+function historyVisibleRows(){if(!historySelected)return [];const query=$('historySearch').value.trim().toLowerCase(),state=$('historyFilter').value;return historySelected.rows.filter(r=>($('historyScope').value==='stock'?r.inBase:r.counted)&&(r.code+' '+r.name).toLowerCase().includes(query)&&(state==='todos'||differenceState(r.diff)===state))}
+function renderInventoryHistory(){
+ if(!historySelected)return;const s=historySelected,rows=historyVisibleRows(),unit=s.mode==='units';
+ $('historyTitle').textContent=s.companyName+' · '+s.date+' · '+new Date(s.savedAt).toLocaleTimeString('es-CO');$('historyMeta').textContent='Solo consulta · Existencias y conteos conservados al guardar · '+rows.length+' productos · Mostrando '+Math.min(historyRenderLimit,rows.length);$('historyMore').hidden=rows.length<=historyRenderLimit;
+ $('historyHead').innerHTML='<tr><th>Código</th><th>Producto</th><th>'+(unit?'Unidades':'CJ / UND')+'</th><th>Base</th><th>Dif.</th></tr>';
+ $('historyRows').innerHTML=rows.slice(0,historyRenderLimit).map(r=>{const open=historyExpanded===r.code,qty=unit?String(r.total??'—'):(r.pack?Math.floor((r.total??0)/r.pack)+' / '+((r.total??0)%r.pack):(r.pb+r.wb)+' / '+(r.pu+r.wu)),diff=r.diff===null?'—':(r.diff>0?'+':'')+r.diff;return '<tr><td>'+safeText(r.code)+'</td><td>'+safeText(r.name)+'</td><td><button type="button" data-history-detail="'+safeText(r.code)+'">'+safeText(qty)+' '+(open?'▴':'▾')+'</button></td><td>'+safeText(r.stock??'—')+'</td><td style="color:'+(r.diff>0?'#ff7a88':r.diff<0?'#76e3a0':'inherit')+'">'+diff+'</td></tr>'+(open?'<tr><td colspan="5">'+r.detail.map(d=>'<div class="historyPerson"><strong>'+safeText(d.person)+'</strong> · '+(unit?d.units:d.boxes+' CJ / '+d.units+' UND')+(d.includedInPrincipal?' · Incluido en principal':'')+'</div>').join('')+'</td></tr>':'')}).join('')||'<tr><td colspan="5">No hay productos para esta selección.</td></tr>';
+}
+$('historyRows').onclick=e=>{const button=e.target.closest('[data-history-detail]');if(button){historyExpanded=historyExpanded===button.dataset.historyDetail?null:button.dataset.historyDetail;renderInventoryHistory()}};
+const historyStickyObserver=new ResizeObserver(()=>{$('historyDetail').style.setProperty('--history-tools-height',$('historySticky').offsetHeight+'px')});historyStickyObserver.observe($('historySticky'));
+$('historyDate').onchange=()=>void loadInventoryHistory();$('historyReload').onclick=()=>void loadInventoryHistory();['historyScope','historyFilter'].forEach(id=>$(id).onchange=()=>{historyRenderLimit=200;renderInventoryHistory()});$('historySearch').oninput=()=>{historyRenderLimit=200;renderInventoryHistory()};$('historyMore').onclick=()=>{historyRenderLimit+=200;renderInventoryHistory()};
+$('historyClose').onclick=()=>{if(historyBusy)return;historyGeneration++;$('inventoryHistory').classList.add('hidden');historySelected=null;historyDraft=null};
+$('historySave').onclick=async()=>{
+ if(historyBusy)return;const date=$('historySaveDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Selecciona la fecha del inventario.');
+ historyBusy=true;$('historySave').disabled=true;$('historyClose').disabled=true;$('historySaveDate').disabled=true;$('historySaveStatus').textContent='Guardando copia completa en Firebase…';
+ try{if(!saveCloudHistory)throw Error('Abre una empresa como administrador para guardar.');if(!navigator.onLine)throw Error('Conéctate a internet para guardar el historial en Firebase.');if([...principalCounts,...workerRows].some(row=>row.pending))throw Error('Hay conteos pendientes de sincronizar. Espera a que se sincronicen antes de guardar la copia.');historyDraft??=makeHistorySnapshot(date);if(!historyDraft.rows.length)throw Error('No hay productos ni conteos para guardar.');await saveCloudHistory(historyDraft);const saved=historyDraft;historyDraft=null;$('saveStatus').textContent='Consolidado guardado en Firebase · '+saved.date;$('historySaveStatus').textContent='Copia guardada en Firebase. El conteo activo se conserva.';$('historyDate').value=saved.date;await loadInventoryHistory();await openInventoryHistory(saved.archiveId);}
+ catch(error){$('historySaveStatus').textContent=error.code==='permission-denied'?'No se pudo guardar: publica las reglas actualizadas de Firestore.':error.message}
+ finally{historyBusy=false;$('historySave').disabled=false;$('historyClose').disabled=false;$('historySaveDate').disabled=!!historyDraft}
+};
+$('historyExport').onclick=()=>{if(!historySelected)return;const unit=historySelected.mode==='units';const header=unit?['Código','Producto','Total unidades','Existencias','Diferencia']:['Código','Producto','Total cajas','Unidades sueltas','Total unidades','Existencias unidades','Diferencia unidades'];const rows=historyVisibleRows().map(r=>unit?[r.code,r.name,r.total??'',r.stock??'',r.diff??'']:[r.code,r.name,r.pack?Math.floor((r.total??0)/r.pack):r.pb+r.wb,r.pack?(r.total??0)%r.pack:r.pu+r.wu,r.total??'',r.stock??'',r.diff??'']);void csv([header,...rows],'JUDABINV_Historial_'+historySelected.date+'.xlsx')};
+// A tap inside the detail or edit dialog keeps it open; elsewhere closes without consuming the tap.
+document.addEventListener('pointerdown',event=>{
+ const target=event.target;if(target.closest('#v18Modal,#numberPad,#workerNumberPad'))return;
+ for(const [view,body] of [['recent','countRows'],['all','allCountsRows']]){const state=countViewState[view];if(state.expanded&&!target.closest('#'+body+' .countHistoryRow, #'+body+' [data-count-detail]')){state.expanded=null;renderCountList(view)}}
+ if(expandedCompareCode&&!target.closest('.v16Expanded,[data-expand-code]')){expandedCompareCode=null;renderCompare()}
+},true);
 
 // V37: al mostrar un teclado, reservar espacio y mantener visible el campo activo.
 function v37RefreshPad(){
@@ -1800,7 +1862,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
  login.addEventListener('submit',event=>event.preventDefault());
  (async()=>{
   const sdk='https://www.gstatic.com/firebasejs/13.2.0/';
-  const [{initializeApp},{getAuth,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,signOut,onAuthStateChanged},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocFromServer,getDocsFromServer,getDocFromCache,getDocsFromCache,onSnapshot,setDoc,runTransaction,serverTimestamp,writeBatch}]=await Promise.all([
+  const [{initializeApp},{getAuth,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,signOut,onAuthStateChanged},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocFromServer,getDocsFromServer,getDocFromCache,getDocsFromCache,onSnapshot,setDoc,runTransaction,serverTimestamp,writeBatch,query,where}]=await Promise.all([
    import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')
   ]);
   const app = initializeApp({
@@ -1824,6 +1886,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
   exitButton.onclick=exit;
   el('authLogout').onclick=el('authLogoutWorker').onclick=exit;
   const openCompany=async user=>{
+   saveCloudProduct=saveCloudHistory=listCloudHistory=readCloudHistory=null;historyGeneration++;historyDraft=null;historySelected=null;el('inventoryHistory').classList.add('hidden');
    loginButton.disabled=true;
    el('authError').textContent='';
    let progress=el('authLoading');
@@ -2074,7 +2137,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
       const units=row.existencias;
       if(code.length>80||name.length>300||!Number.isSafeInteger(pack)||pack<1||pack>1000000||
          (company.data().countMode==='units'&&pack!==1)||
-         (units!==undefined&&!Number.isSafeInteger(units))){
+         (units!==undefined&&!isUnitQuantity(units,true))){
        throw Error('Revisa el código, el nombre, el empaque o las existencias de '+code+'.');
       }
       const prior=existing.get(code);
@@ -2115,6 +2178,62 @@ window.addEventListener('pagehide',hideIntegratedPads);
      }
      return packConflicts;
     };
+    // Cloud product edits and dated immutable inventory copies. No catalog reload or history download on startup.
+    saveCloudProduct=null;saveCloudHistory=null;listCloudHistory=null;readCloudHistory=null;
+    historyCompanyId=id;historyCompanyName=company.data().name;
+    if(type==='admin'){
+     saveCloudProduct=async(input,previous)=>{
+      if(!navigator.onLine)throw Error('Conéctate a internet para guardar cambios en la base.');
+      if(previous&&input.code!==String(previous.code))throw Error('Conserva el código del producto; puedes modificar barras, nombre, empaque y existencias.');
+      const ref=previous?.cloudId?doc(productsRef,previous.cloudId):doc(productsRef,'base-'+encodeURIComponent(input.code));
+      const stockRef=stockRecords.docs.find(item=>item.data().code===input.code)?.ref??doc(stocksRef,'base-'+encodeURIComponent(input.code));
+      const pack=unitsOnly?1:input.unitsPerBox;
+      await runTransaction(db,async transaction=>{
+       const saved=await transaction.get(ref);
+       if(!previous&&saved.exists())throw Error('Ya existe este código en Firebase. Vuelve a abrir la base.');
+       if(previous&&!saved.exists())throw Error('El producto ya no existe en Firebase. Vuelve a abrir la base.');
+       if(saved.exists())transaction.update(ref,{name:input.name,pack});else transaction.set(ref,{code:input.code,name:input.name,pack,createdAt:serverTimestamp()});
+       transaction.set(doc(db,'judabinvCompanies',id,'barcodes',ref.id),{barcode:input.barcode});
+       transaction.set(stockRef,{code:input.code,units:input.existencias,updatedAt:serverTimestamp()});
+      });
+      barcodes.set(ref.id,input.barcode);try{localStorage.removeItem(baseCacheKey)}catch{}
+      return {...input,cloudId:ref.id,pack,unitsPerBox:pack};
+     };
+     const historyRef=collection(db,'judabinvCompanies',id,'history');
+     saveCloudHistory=async(snapshot)=>{
+      if(!navigator.onLine)throw Error('Conéctate a internet para guardar el historial en Firebase.');
+      if(queued.length)throw Error('Hay conteos pendientes de sincronizar. Espera a que se sincronicen antes de guardar la copia.');
+      if(snapshot.companyId!==id)throw Error('La copia pertenece a otra empresa.');
+      const payload=JSON.stringify(snapshot),parts=historyChunks(payload),digest=await historyDigest(payload);
+      if(parts.length>1000)throw Error('Esta copia es demasiado grande. Exporta un respaldo y consulta al administrador.');
+      const ref=doc(historyRef,snapshot.archiveId);
+      const meta={date:snapshot.date,createdAt:serverTimestamp(),createdBy:user.uid,mode:snapshot.mode,companyName:snapshot.companyName,rowCount:snapshot.rows.length,chunkCount:parts.length,status:'building',schema:1,digest};
+      const prior=await getDocFromServer(ref);
+      if(prior.exists()&&prior.data().digest!==digest)throw Error('La copia existente tiene otros datos. Cierra el historial y vuelve a guardar.');
+      if(prior.exists()&&prior.data().status==='ready')return snapshot.archiveId;
+      if(!prior.exists())await setDoc(ref,meta);
+      const stored=prior.exists()?await getDocsFromServer(collection(ref,'parts')):null;
+      const existing=new Map(stored?.docs.map(item=>[item.id,item.data().data])??[]);
+      for(let start=0;start<parts.length;start+=50){const batch=writeBatch(db);let writes=0;for(let index=start;index<Math.min(start+50,parts.length);index++){const key=String(index);if(existing.has(key)){if(existing.get(key)!==parts[index])throw Error('Una parte guardada no coincide con la copia.');continue}batch.set(doc(ref,'parts',key),{index,data:parts[index]});writes++}if(writes)await batch.commit()}
+      await runTransaction(db,async transaction=>{const latest=await transaction.get(ref);if(latest.data()?.status==='ready')return;transaction.update(ref,{status:'ready'})});
+      return snapshot.archiveId;
+     };
+     listCloudHistory=async date=>{
+      const result=await getDocsFromServer(query(historyRef,where('date','==',date)));
+      return result.docs.filter(item=>item.data().status==='ready').map(item=>({id:item.id,...item.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
+     };
+     readCloudHistory=async archiveId=>{
+      const ref=doc(historyRef,archiveId),manifest=await getDocFromServer(ref);
+      if(!manifest.exists()||manifest.data().status!=='ready')throw Error('La copia todavía no está disponible.');
+      const meta=manifest.data(),parts=await getDocsFromServer(collection(ref,'parts'));
+      const ordered=parts.docs.map(item=>item.data()).sort((a,b)=>a.index-b.index);
+      if(ordered.length!==meta.chunkCount||ordered.some((part,index)=>part.index!==index))throw Error('La copia está incompleta; no se alteró el conteo actual.');
+      const payload=ordered.map(part=>part.data).join('');if(await historyDigest(payload)!==meta.digest)throw Error('No se pudo verificar la copia guardada.');
+      const snapshot=JSON.parse(payload);if(snapshot.companyId!==id||snapshot.rows.length!==meta.rowCount||snapshot.schema!==1)throw Error('La copia no corresponde a esta empresa.');return snapshot;
+     };
+    }
+    // End cloud product/history bindings.
+
     demoAccount={role:type,uid:user.uid};
     clearCloudCount=async rows=>{
      await runTransaction(db,async transaction=>{
@@ -2130,7 +2249,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
     };
     updateCloudCount=async(row,boxes,units)=>{
      const total=boxes*row.pack+units;
-     if(!Number.isSafeInteger(total)||total<0||total>1000000000)throw Error('La cantidad está fuera del rango permitido.');
+     if(!Number.isSafeInteger(boxes)||boxes<0||!isUnitQuantity(units)||!isUnitQuantity(total)||total>1000000000)throw Error('La cantidad está fuera del rango permitido.');
      const entry={id:row.id,kind:'edit',row:{...row,boxes,units,total,version:row.version+1},baseVersion:row.version,at:Date.now()};
      storeQueue([...queued,entry]);
      showPending();
@@ -2209,7 +2328,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
      if(!product.cloudId)throw Error('Selecciona un producto de Firestore.');
      if(company.data().countMode==='units'&&boxes)throw Error('Esta empresa registra solo unidades.');
      const total=boxes*product.pack+units;
-     if(!Number.isSafeInteger(total)||total<1||total>1000000000)throw Error('La cantidad está fuera del rango permitido.');
+     if(!Number.isSafeInteger(boxes)||boxes<0||!isUnitQuantity(units)||!isUnitQuantity(total)||total<=0||total>1000000000)throw Error('La cantidad está fuera del rango permitido.');
      const row={
       productId:product.cloudId,code:product.code,name:product.name,pack:product.pack,zoneId,zoneName,
       boxes,units,total,createdBy:user.uid,version:1
@@ -2321,7 +2440,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
     el('menu').append(banner);
     banner.hidden=false;
     document.addEventListener('click',event=>{
-     if(event.target.closest('#addWorker,#baseSave,[data-base-delete],[data-delete-worker],[data-delete-principal]')){
+     if(event.target.closest('#addWorker,[data-base-delete],[data-delete-worker],[data-delete-principal]')){
       event.preventDefault();event.stopImmediatePropagation();
      }
     },true);
