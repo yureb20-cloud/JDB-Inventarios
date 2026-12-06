@@ -747,7 +747,7 @@ function cloudState(ok){
 window.addEventListener('offline',()=>cloudState(false));
 let unitsOnly=false; let clearCloudCount; let demoAccount; let saveCloudCount; let updateCloudCount; let importCloudBase; let importingBase=false; let saveCloudProduct,saveCloudHistory,listCloudHistory,readCloudHistory; let historyCompanyId="",historyCompanyName="";
 function canEditDemoRow(row){
- return Boolean(!row?.pending && row?.version && demoAccount && (demoAccount.role==='admin' || row.createdBy===demoAccount.uid));
+ return Boolean(row?.version && demoAccount && (demoAccount.role==='admin' || row.createdBy===demoAccount.uid));
 }
 function differenceState(diff){return diff===null||!Number.isFinite(diff)?null:diff>0?'faltantes':diff<0?'sobrantes':'iguales'}
 function matchesDifference(filters,diff){return !filters.size||filters.has(differenceState(diff))}
@@ -907,6 +907,18 @@ function openEdit(kind,id){
  $('v18Modal').classList.remove('hidden');
  v29SelectEditField(unitsOnly?'v18EditUnits':'v18EditBoxes');
 }
+function appendNumericKey(input,key){
+ if(/^[+−×÷*/\-]$/.test(key))input.value=input.value.replace(/[+−×÷*/\-]+\s*$/,'')+key;
+ else if((input.value===''||input.value==='0')&&/^[0-9]$/.test(key))input.value=key;
+ else input.value+=key;
+}
+// One short pulse per keypad activation; unsupported or blocked devices continue normally.
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('#padKeys button,#workerPadKeys button,#v29EditPadKeys button,#calcKeys button');
+ if(!button||button.disabled||button.hidden)return;
+ try{if(typeof navigator.vibrate==='function')navigator.vibrate(12)}catch{}
+},true);
+
 // V29: teclado propio en edición de principal y colaboradores.
 let v29ActiveEdit='v18EditBoxes';
 const v29EditKeys=['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','⌫','+','=','.', 'Enter'];
@@ -934,8 +946,7 @@ $('v29EditPadKeys').addEventListener('click',e=>{
  if(k==='C'){input.value='';return}
  if(k==='⌫'){input.value=input.value.slice(0,-1);return}
  if(k==='='){commit(v29ActiveEdit);return}
- if((input.value===''||input.value==='0')&&/^[0-9]$/.test(k))input.value=k;
- else input.value+=k;
+ appendNumericKey(input,k);
 });
 function editWorker(id){openEdit('worker',id)}
 $('v18Cancel').onclick=()=>{$('v18Modal').classList.add('hidden');editTarget=null};
@@ -953,13 +964,12 @@ $('v18Save').onclick=async()=>{
   cloudState(false);
  await updateCloudCount(row,boxes,units);
  cloudState(navigator.onLine);
-  Object.assign(row,{boxes,units,version:row.version+1,total:boxes*editPack+units});
+  Object.assign(row,{boxes,units,total:boxes*editPack+units});
   counts=consolidateCounts(v36ActiveRows());
   $('v18Cancel').click();
   render();
-  row.pending=true;
-  cloudState(false);
-  $('demoStatus').textContent='Corrección guardada en este dispositivo. Pendiente de confirmar en Firebase.';
+  cloudState(!row.pending&&navigator.onLine);
+  $('demoStatus').textContent=row.pending?'Corrección guardada en este dispositivo. Pendiente de confirmar en Firebase.':'Registro retirado antes de sincronizar.';
  }catch(error){
   alert(error.message);
  }finally{
@@ -1107,8 +1117,7 @@ $('workerPadKeys').onclick=e=>{
   if(k==='C'){input.value='';return}
   if(k==='='){commit(workerPadActive);return}
   if(k==='⌫'){input.value=input.value.slice(0,-1);return}
-  if((input.value===''||input.value==='0')&&/^[0-9]$/.test(k))input.value=k;
-  else input.value+=k;
+  appendNumericKey(input,k);
 };
 
 ['boxes','units'].forEach(id=>{$(id).addEventListener('click',()=>{last=id;$('numberPad').classList.remove('hidden');$('padTarget').textContent=id==='boxes'?'Cajas':'Unidades';revealIntegratedPad('numberPad')});$(id).addEventListener('focus',()=>{last=id;$('numberPad').classList.remove('hidden');$('padTarget').textContent=id==='boxes'?'Cajas':'Unidades';revealIntegratedPad('numberPad')});$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();advance()}})});
@@ -1121,7 +1130,7 @@ function revealQuantityEnd(input){
 ['padKeys','workerPadKeys','v29EditPadKeys'].forEach(id=>{
  $(id).addEventListener('click',()=>{const field=id==='padKeys'?$(last):id==='workerPadKeys'?$(workerPadActive):$(v29ActiveEdit);revealQuantityEnd(field)});
 });
-$('padKeys').onclick=e=>{let k=e.target.closest('[data-pad]')?.dataset.pad;if(!k)return;let input=$(last);if(k==='Enter'){advance();return}if(k==='C'){input.value='';return}if(k==='='){commit(last);return}if(k==='⌫'){input.value=input.value.slice(0,-1);return}if((input.value===''||input.value==='0')&&/^[0-9]$/.test(k))input.value=k;else input.value+=k;input.focus({preventScroll:true})};
+$('padKeys').onclick=e=>{let k=e.target.closest('[data-pad]')?.dataset.pad;if(!k)return;let input=$(last);if(k==='Enter'){advance();return}if(k==='C'){input.value='';return}if(k==='='){commit(last);return}if(k==='⌫'){input.value=input.value.slice(0,-1);return}appendNumericKey(input,k);input.focus({preventScroll:true})};
 
 $('add').onclick=async()=>{let p=product(),b=unitsOnly?0:evalMath($('boxes').value),u=evalMath($('units').value);if(teamStatuses[v36Selected]==='Finalizado')return alert('Este conteo está finalizado. Pulsa Reabrir conteo para agregar registros.');if(!p)return alert('Selecciona un producto de la lista.');if(!Number.isSafeInteger(b)||b<0||!isUnitQuantity(u)||b+u===0)return alert(quantityMessage());const code=String(p.code).trim();
 if(b>0&&u>0&&packFor(p)===1)return alert('Este producto tiene 1 unidad por caja en la carga base. Verifica su empaque antes de mezclar cajas y unidades.');
@@ -1149,9 +1158,9 @@ try {
 }
 };
 $('calcToggle').onclick=()=>$('calculator').classList.toggle('hidden');$('calcKeys').innerHTML=['7','8','9','÷','4','5','6','×','1','2','3','−','0','C','=','+','.'].map(k=>`<button data-key="${k}">${k}</button>`).join('');
-$('calcKeys').onclick=e=>{let k=e.target.dataset.key;if(!k)return;let x=$('expr');if(k==='C')return x.value='';if(k==='='){const z=evalMath(x.value);if(!Number.isFinite(z))return alert(quantityMessage());x.value=String(z);$(last).value=String(z);return}x.value+=k};
+$('calcKeys').onclick=e=>{let k=e.target.dataset.key;if(!k)return;let x=$('expr');if(k==='C')return x.value='';if(k==='='){const z=evalMath(x.value);if(!Number.isFinite(z))return alert(quantityMessage());x.value=String(z);$(last).value=String(z);return}appendNumericKey(x,k)};
 $('clear').onclick=async()=>{
- const rows=v36ActiveRows().filter(row=>canEditDemoRow(row)&&(row.boxes||row.units));
+ const rows=v36ActiveRows().filter(row=>canEditDemoRow(row)&&!row.pending&&(row.boxes||row.units));
  if(!rows.length)return alert('Este perfil no tiene conteos propios para limpiar.');
  if(!confirm('¿Poner en cero '+rows.length+' registros de '+v36ActiveName()+'?'))return;
  const button=$('clear');
@@ -1395,7 +1404,7 @@ async function handleCountAction(event){
   cloudState(false);
  await updateCloudCount(row,0,0);
  cloudState(navigator.onLine);
-  Object.assign(row,{boxes:0,units:0,total:0,version:row.version+1});
+  Object.assign(row,{boxes:0,units:0,total:0});
   counts=consolidateCounts(v36ActiveRows());
   render();
   v39RenderAll();
@@ -2277,14 +2286,21 @@ window.addEventListener('pagehide',hideIntegratedPads);
     updateCloudCount=async(row,boxes,units)=>{
      const total=boxes*row.pack+units;
      if(!Number.isSafeInteger(boxes)||boxes<0||!isUnitQuantity(units)||!isUnitQuantity(total)||total>1000000000)throw Error('La cantidad está fuera del rango permitido.');
-     const entry={id:row.id,kind:'edit',row:{...row,boxes,units,total,version:row.version+1},baseVersion:row.version,at:Date.now()};
-     storeQueue([...queued,entry]);
-     showPending();
-     setTimeout(()=>void flushCounts(),0);
+     const previous=[...queued].reverse().find(item=>item.id===row.id);
+     if(previous&&previous!==activeCountEntry){
+      if(previous.kind!=='edit'&&total===0){
+       storeQueue(queued.filter(item=>item!==previous));Object.assign(row,{boxes:0,units:0,total:0,pending:false});showPending();return row;
+      }
+      const entry={...previous,row:{...previous.row,boxes,units,total},at:Date.now()};
+      storeQueue(queued.map(item=>item===previous?entry:item));showQueued(entry);showPending();setTimeout(()=>void flushCounts(),0);return entry.row;
+     }
+     const baseVersion=previous?.row.version??row.version;
+     const entry={id:row.id,kind:'edit',row:{...row,boxes,units,total,version:baseVersion+1},baseVersion,at:Date.now()};
+     storeQueue([...queued,entry]);showQueued(entry);showPending();setTimeout(()=>void flushCounts(),0);return entry.row;
     };
     const queueKey='judabinv-v64-pending:'+id+':'+user.uid;
     let queued=JSON.parse(localStorage.getItem(queueKey)??'[]');
-    let flushing=false;
+    let flushing=false,activeCountEntry=null;
     function storeQueue(next){
      localStorage.setItem(queueKey,JSON.stringify(next));
      queued=next;
@@ -2300,7 +2316,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
     function showQueued(entry){
      const target=entry.row.zoneId===principalId?principalCounts:workerRows;
      const existing=target.find(row=>row.id===entry.id);
-     if(existing&&entry.kind==='edit')Object.assign(existing,entry.row,{pending:true});
+     if(existing)Object.assign(existing,entry.row,{pending:true});
      if(!existing)target.push({...entry.row,id:entry.id,personId:entry.row.zoneId,person:entry.row.zoneName,pending:true,localCountedAt:entry.at});
     }
     async function flushCounts(){
@@ -2308,7 +2324,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
      flushing=true;
      try{
       while(queued.length&&navigator.onLine&&auth.currentUser?.uid===user.uid){
-       const entry=queued[0],ref=doc(countsRef,entry.id);
+       const entry=queued[0],ref=doc(countsRef,entry.id);activeCountEntry=entry;
        if(entry.row.zoneId===principalId&&!zones.has(principalId)){
         const principal=await getDocFromServer(doc(profilesRef,principalId));
         if(principal.exists())zones.set(principalId,principal.data().zone);
@@ -2330,7 +2346,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
        }
        storeQueue(queued.filter(item=>item!==entry));
        const row=[...principalCounts,...workerRows].find(item=>item.id===entry.id);
-       if(row)row.pending=false;
+       if(row)row.pending=queued.some(item=>item.id===entry.id);
        if(v36Selected==='principal'||v36People.some(profile=>profile.id===v36Selected)){
         counts=consolidateCounts(v36ActiveRows());
         render();
@@ -2341,7 +2357,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
       showPending(error.message?.includes('corrección pendiente')?error.message:error.code==='permission-denied'
        ?'Firestore rechazó un conteo. Sigue guardado en este dispositivo.'
        :'Envío pendiente. El conteo sigue guardado en este dispositivo.');
-     }finally{flushing=false}
+     }finally{flushing=false;activeCountEntry=null}
     }
     saveCloudCount=async(product,boxes,units,zoneId)=>{
      if(teamStatuses[zoneId]==='Finalizado')throw Error('Este conteo está finalizado. Reábrelo para agregar registros.');
