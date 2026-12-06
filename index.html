@@ -553,6 +553,7 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
 #padKeys button[hidden],#workerPadKeys button[hidden],#v29EditPadKeys button[hidden]{display:none!important}
 #padKeys.zeussQuarterPad button[data-pad="."],#workerPadKeys.zeussQuarterPad button[data-worker-pad="."],#v29EditPadKeys.zeussQuarterPad button[data-edit-pad="."]{grid-column:1;grid-row:4}
 .padGrid .quarterShortcut{background:#44212a;border:1px solid #d6304b;color:white;padding:3px;font-family:inherit;font-weight:700}.quarterShortcut strong{font-size:21px}.quarterShortcut small{display:block;font-size:10px;margin-top:2px}
+.historyRecord{border:1px solid #444;border-radius:12px;padding:10px;background:#171717}.historyRecord .historyItem{display:block;width:100%;border:0;padding:6px 2px;background:transparent;line-height:1.5}.historyRecordActions{display:flex;gap:8px;margin-top:8px}.historyDelete{background:#541521;border-color:#a83248}.historyDateEdit{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:12px}.historyDateEdit[hidden]{display:none}.historyDateEdit input{width:100%}.historyRecordActions button{font-size:13px}
 </style></head><body><div id="authGate"><div class="authCard"><div class="authBrand"><b>JU</b>DABINV</div><h2 id="authTitle">Configurar Superadministrador</h2><p class="authHint" id="authInfo">Primera apertura: crea tu cuenta principal. Se guardará únicamente en este navegador.</p><form id="authForm"><label for="authUser">Usuario</label><input id="authUser" required autocomplete="username" maxlength="40" placeholder="Tu nombre de usuario"><label for="authPass">Contraseña</label><input id="authPass" type="password" required autocomplete="new-password" placeholder="Tu contraseña"><div id="authConfirmWrap"><label for="authConfirm">Confirmar contraseña</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repite la contraseña"></div><label style="font-weight:normal"><input id="authShowPass" type="checkbox" style="display:inline;width:auto;margin-right:6px">Mostrar contraseña</label><p id="authError" class="authError" role="alert"></p><button class="authSubmit" id="authSubmit" type="submit">Crear cuenta de Superadministrador</button></form><p class="authHint">Importante: esta protección es local. No reemplaza la seguridad de Firebase ni impide que alguien con acceso al dispositivo manipule los archivos del navegador. No uses aquí una contraseña de otros servicios.</p></div></div><div class="app">
 <header class="top"><button class="hamb" id="menuToggle">☰</button><button type="button" class="headerOwner ownerButton" id="headerOwner" aria-label="Elegir conteo" aria-expanded="false">Principal ▾</button><span id="headerCompany" class="headerCompany"></span><div class="headerBrand"><div class="logo"><b>J.</b>D.B</div><div class="sub">Inventario</div><div class="desktopBrandSubtitle">Sistema de inventario y conteo de productos</div></div><span class="cloud" title="Sin conexión a Firebase">☁✕</span></header><div id="menu" class="menu" style="border-bottom:1px solid #555"><div class="baseMenuButtons"><button id="importBase" type="button"><span aria-hidden="true">📥</span>Importar</button><button id="exportBase" type="button"><span aria-hidden="true">📤</span>Exportar</button><button id="viewBase" type="button"><span aria-hidden="true">📋</span>Existencias</button><button id="cloudLogout" type="button" disabled><span aria-hidden="true">🚪</span>Cerrar sesión</button></div><input type="file" id="baseFile" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></div>
 <button type="button" id="authLogoutWorker">🚪 Cerrar sesión de colaborador</button><div id="ownerPicker" class="ownerPicker hidden"><div class="ownerPickerTitle"><strong>Inventario asignado</strong><button id="closeOwnerPicker" type="button" aria-label="Cerrar selector">✕</button></div><div class="accountStrip" id="accountStrip" aria-label="Seleccionar conteo"></div><p class="menuAccountsHint">Selecciona un conteo o usa ⋮ para editar su nombre.</p></div>
@@ -745,7 +746,7 @@ function cloudState(ok){
  indicator.style.color=ready?'#63e889':'#ff7777';
 }
 window.addEventListener('offline',()=>cloudState(false));
-let unitsOnly=false; let clearCloudCount; let demoAccount; let saveCloudCount; let updateCloudCount; let importCloudBase; let importingBase=false; let saveCloudProduct,saveCloudHistory,listCloudHistory,readCloudHistory; let historyCompanyId="",historyCompanyName="";
+let unitsOnly=false; let clearCloudCount; let demoAccount; let saveCloudCount; let updateCloudCount; let importCloudBase; let importingBase=false; let saveCloudProduct,saveCloudHistory,listCloudHistory,readCloudHistory; let changeCloudHistoryDate,deleteCloudHistory; let historyCompanyId="",historyCompanyName="";
 function canEditDemoRow(row){
  return Boolean(row?.version && demoAccount && (demoAccount.role==='admin' || row.createdBy===demoAccount.uid));
 }
@@ -1663,6 +1664,32 @@ $('baseFile').onchange=async e=>{
 };
 $('exportBase').onclick=()=>{csv([['Código','Código de barras','Producto',...(unitsOnly?[]:['Unidades por caja']),'Existencias'],...products.map(p=>[p.code,p.barcode??'',p.name,...(unitsOnly?[]:[packFor(p)??'']),stockFor(p)])],'JUDABINV_Carga_Base.csv');$('menu').classList.remove('open')};
 
+async function withHistoryChange(action){
+ if(historyBusy)return;historyBusy=true;
+ const controls=[...$('inventoryHistory').querySelectorAll('button,input,select')].map(node=>[node,node.disabled]);controls.forEach(([node])=>node.disabled=true);
+ try{await action()}catch(error){$('historyListStatus').textContent=error.code==='permission-denied'?'Firebase no autorizó este cambio. Publica las reglas actualizadas del historial.':error.message}
+ finally{historyBusy=false;controls.forEach(([node,disabled])=>node.disabled=disabled)}
+}
+function historyListRecord(item){
+ const card=document.createElement('article');card.className='historyRecord';card.dataset.archiveId=item.id;
+ const deleting=item.status==='deleting',time=item.createdAt?.toDate?.()??new Date(item.savedAt??Date.now());
+ const open=document.createElement('button');open.type='button';open.className='historyItem';open.dataset.historyId=item.id;open.disabled=deleting;
+ open.textContent=(deleting?'Eliminación pendiente · ':'Guardado: ')+time.toLocaleString('es-CO',{dateStyle:'short',timeStyle:'medium'})+' · '+item.rowCount+' productos · '+(item.mode==='units'?'Unidades':'Cajas y unidades');open.onclick=()=>{if(!historyBusy)void openInventoryHistory(item.id)};
+ const actions=document.createElement('div');actions.className='historyRecordActions';
+ const edit=document.createElement('button');edit.type='button';edit.dataset.historyDateEdit=item.id;edit.textContent='Editar fecha';edit.disabled=deleting;
+ const remove=document.createElement('button');remove.type='button';remove.className='historyDelete';remove.dataset.historyDelete=item.id;remove.textContent=deleting?'Completar eliminación':'Eliminar';
+ const form=document.createElement('form');form.className='historyDateEdit';form.hidden=true;
+ const label=document.createElement('label');label.textContent='Fecha del inventario';
+ const input=document.createElement('input');input.type='date';input.required=true;input.value=item.date;input.setAttribute('aria-label','Nueva fecha del inventario');label.append(input);
+ const save=document.createElement('button');save.type='submit';save.textContent='Guardar fecha';
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancelar';cancel.onclick=()=>form.hidden=true;
+ form.append(label,save,cancel);edit.onclick=()=>{if(historyBusy)return;document.querySelectorAll('.historyDateEdit').forEach(node=>node.hidden=true);input.value=item.date;form.hidden=false;input.focus()};
+ form.onsubmit=event=>{event.preventDefault();const date=input.value;if(!validHistoryDate(date))return alert('Selecciona una fecha de inventario válida.');void withHistoryChange(async()=>{if(!changeCloudHistoryDate)throw Error('Abre una empresa como administrador para cambiar la fecha.');await changeCloudHistoryDate(item.id,date);$('historyDate').value=date;await loadInventoryHistory();await openInventoryHistory(item.id)})};
+ remove.onclick=()=>{if(historyBusy)return;if(!confirm('¿Eliminar definitivamente esta copia del inventario del '+item.date+'?\nGuardado: '+time.toLocaleString('es-CO')+'\n'+item.rowCount+' productos. Esta acción no se puede deshacer.'))return;void withHistoryChange(async()=>{if(!deleteCloudHistory)throw Error('Abre una empresa como administrador para eliminar esta copia.');try{await deleteCloudHistory(item.id)}catch(error){await loadInventoryHistory();throw error}await loadInventoryHistory()})};
+ actions.append(edit,remove);card.append(open,actions,form);return card;
+}
+function validHistoryDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const date=new Date(value+'T00:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value}
+
 function historyDateToday(){const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
 function makeHistorySnapshot(date){
  const cleanRow=row=>({id:String(row.id??''),person:row.person||'Principal',personId:row.personId??'principal',code:String(row.code),boxes:Number(row.boxes)||0,units:Number(row.units)||0,pack:row.pack??null,includedInPrincipal:mergedIds.includes(row.id)});
@@ -1682,7 +1709,7 @@ async function loadInventoryHistory(){
  $('historyList').replaceChildren();$('historyListStatus').textContent='Consultando esta fecha…';historySelected=null;$('historyDetail').hidden=true;
  try{if(!listCloudHistory)throw Error('Abre una empresa como administrador para consultar el historial.');if(!date)throw Error('Selecciona una fecha.');const items=await listCloudHistory(date);if(generation!==historyGeneration)return;
  $('historyListStatus').textContent=items.length?items.length+' consolidados guardados.':'No hay consolidados guardados para esta fecha.';
- for(const item of items){const button=document.createElement('button');button.type='button';button.className='historyItem';button.dataset.historyId=item.id;const time=item.createdAt?.toDate?.()??new Date(item.savedAt??Date.now());button.textContent=time.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+item.rowCount+' productos · '+(item.mode==='units'?'Unidades':'Cajas y unidades');button.onclick=()=>void openInventoryHistory(item.id);$('historyList').append(button)}
+ for(const item of items)$('historyList').append(historyListRecord(item));
  }catch(error){if(generation===historyGeneration)$('historyListStatus').textContent=error.code==='permission-denied'?'Firebase no autorizó el historial. Publica las reglas actualizadas.':error.message}
 }
 async function openInventoryHistory(id){
@@ -1693,7 +1720,7 @@ async function openInventoryHistory(id){
 function historyVisibleRows(){if(!historySelected)return [];const query=$('historySearch').value.trim().toLowerCase(),state=$('historyFilter').value;return historySelected.rows.filter(r=>($('historyScope').value==='stock'?r.inBase:r.counted)&&(r.code+' '+r.name).toLowerCase().includes(query)&&(state==='todos'||differenceState(r.diff)===state))}
 function renderInventoryHistory(){
  if(!historySelected)return;const s=historySelected,rows=historyVisibleRows(),unit=s.mode==='units';
- $('historyTitle').textContent=s.companyName+' · '+s.date+' · '+new Date(s.savedAt).toLocaleTimeString('es-CO');$('historyMeta').textContent='Solo consulta · Existencias y conteos conservados al guardar · '+rows.length+' productos · Mostrando '+Math.min(historyRenderLimit,rows.length);$('historyMore').hidden=rows.length<=historyRenderLimit;
+ $('historyTitle').textContent=s.companyName+' · Inventario del '+s.date;$('historyMeta').textContent='Solo consulta · Existencias y conteos conservados al guardar · '+rows.length+' productos · Mostrando '+Math.min(historyRenderLimit,rows.length);$('historyMore').hidden=rows.length<=historyRenderLimit;
  $('historyHead').innerHTML='<tr><th>Código</th><th>Producto</th><th>'+(unit?'Unidades':'CJ / UND')+'</th><th>Base</th><th>Dif.</th></tr>';
  $('historyRows').innerHTML=rows.slice(0,historyRenderLimit).map(r=>{const open=historyExpanded===r.code,qty=unit?String(r.total??'—'):(r.pack?Math.floor((r.total??0)/r.pack)+' / '+((r.total??0)%r.pack):(r.pb+r.wb)+' / '+(r.pu+r.wu)),diff=r.diff===null?'—':(r.diff>0?'+':'')+r.diff;return '<tr><td>'+safeText(r.code)+'</td><td>'+safeText(r.name)+'</td><td><button type="button" data-history-detail="'+safeText(r.code)+'">'+safeText(qty)+' '+(open?'▴':'▾')+'</button></td><td>'+safeText(r.stock??'—')+'</td><td style="color:'+(r.diff>0?'#ff7a88':r.diff<0?'#76e3a0':'inherit')+'">'+diff+'</td></tr>'+(open?'<tr><td colspan="5">'+r.detail.map(d=>'<div class="historyPerson"><strong>'+safeText(d.person)+'</strong> · '+(unit?d.units:d.boxes+' CJ / '+d.units+' UND')+(d.includedInPrincipal?' · Incluido en principal':'')+'</div>').join('')+'</td></tr>':'')}).join('')||'<tr><td colspan="5">No hay productos para esta selección.</td></tr>';
 }
@@ -1702,7 +1729,7 @@ const historyStickyObserver=new ResizeObserver(()=>{$('historyDetail').style.set
 $('historyDate').onchange=()=>void loadInventoryHistory();$('historyReload').onclick=()=>void loadInventoryHistory();['historyScope','historyFilter'].forEach(id=>$(id).onchange=()=>{historyRenderLimit=200;renderInventoryHistory()});$('historySearch').oninput=()=>{historyRenderLimit=200;renderInventoryHistory()};$('historyMore').onclick=()=>{historyRenderLimit+=200;renderInventoryHistory()};
 $('historyClose').onclick=()=>{if(historyBusy)return;historyGeneration++;$('inventoryHistory').classList.add('hidden');historySelected=null;historyDraft=null};
 $('historySave').onclick=async()=>{
- if(historyBusy)return;const date=$('historySaveDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Selecciona la fecha del inventario.');
+ if(historyBusy)return;const date=$('historySaveDate').value;if(!validHistoryDate(date))return alert('Selecciona la fecha del inventario.');
  historyBusy=true;$('historySave').disabled=true;$('historyClose').disabled=true;$('historySaveDate').disabled=true;$('historySaveStatus').textContent='Guardando copia completa en Firebase…';
  try{if(!saveCloudHistory)throw Error('Abre una empresa como administrador para guardar.');if(!navigator.onLine)throw Error('Conéctate a internet para guardar el historial en Firebase.');if([...principalCounts,...workerRows].some(row=>row.pending))throw Error('Hay conteos pendientes de sincronizar. Espera a que se sincronicen antes de guardar la copia.');historyDraft??=makeHistorySnapshot(date);if(!historyDraft.rows.length)throw Error('No hay productos ni conteos para guardar.');await saveCloudHistory(historyDraft);const saved=historyDraft;historyDraft=null;$('saveStatus').textContent='Consolidado guardado en Firebase · '+saved.date;$('historySaveStatus').textContent='Copia guardada en Firebase. El conteo activo se conserva.';$('historyDate').value=saved.date;await loadInventoryHistory();await openInventoryHistory(saved.archiveId);}
  catch(error){$('historySaveStatus').textContent=error.code==='permission-denied'?'No se pudo guardar: publica las reglas actualizadas de Firestore.':error.message}
@@ -1898,7 +1925,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
  login.addEventListener('submit',event=>event.preventDefault());
  (async()=>{
   const sdk='https://www.gstatic.com/firebasejs/13.2.0/';
-  const [{initializeApp},{getAuth,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,signOut,onAuthStateChanged},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocFromServer,getDocsFromServer,getDocFromCache,getDocsFromCache,onSnapshot,setDoc,runTransaction,serverTimestamp,writeBatch,query,where}]=await Promise.all([
+  const [{initializeApp},{getAuth,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,signOut,onAuthStateChanged},{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDocFromServer,getDocsFromServer,getDocFromCache,getDocsFromCache,onSnapshot,setDoc,runTransaction,serverTimestamp,writeBatch,query,where,deleteDoc}]=await Promise.all([
    import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')
   ]);
   const app = initializeApp({
@@ -1922,7 +1949,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
   exitButton.onclick=exit;
   el('authLogout').onclick=el('authLogoutWorker').onclick=exit;
   const openCompany=async user=>{
-   saveCloudProduct=saveCloudHistory=listCloudHistory=readCloudHistory=null;historyGeneration++;historyDraft=null;historySelected=null;el('inventoryHistory').classList.add('hidden');
+   saveCloudProduct=saveCloudHistory=listCloudHistory=readCloudHistory=changeCloudHistoryDate=deleteCloudHistory=null;historyGeneration++;historyDraft=null;historySelected=null;el('inventoryHistory').classList.add('hidden');
    loginButton.disabled=true;
    el('authError').textContent='';
    let progress=el('authLoading');
@@ -2215,7 +2242,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
      return packConflicts;
     };
     // Cloud product edits and dated immutable inventory copies. No catalog reload or history download on startup.
-    saveCloudProduct=null;saveCloudHistory=null;listCloudHistory=null;readCloudHistory=null;
+    saveCloudProduct=null;saveCloudHistory=null;listCloudHistory=null;readCloudHistory=null;changeCloudHistoryDate=null;deleteCloudHistory=null;
     historyCompanyId=id;historyCompanyName=company.data().name;
     if(type==='admin'){
      saveCloudProduct=async(input,previous)=>{
@@ -2256,8 +2283,24 @@ window.addEventListener('pagehide',hideIntegratedPads);
      };
      listCloudHistory=async date=>{
       const result=await getDocsFromServer(query(historyRef,where('date','==',date)));
-      return result.docs.filter(item=>item.data().status==='ready').map(item=>({id:item.id,...item.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
+      return result.docs.filter(item=>['ready','deleting'].includes(item.data().status)).map(item=>({id:item.id,...item.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()??0)-(a.createdAt?.toMillis?.()??0));
      };
+     changeCloudHistoryDate=async(archiveId,date)=>{
+      if(!navigator.onLine)throw Error('Conéctate a internet para cambiar la fecha del inventario.');
+      if(!validHistoryDate(date))throw Error('Selecciona una fecha de inventario válida.');
+      const ref=doc(historyRef,archiveId);
+      await runTransaction(db,async transaction=>{const saved=await transaction.get(ref);if(!saved.exists()||saved.data().status!=='ready')throw Error('Esta copia ya no está disponible para cambiar su fecha.');if(saved.data().date===date)return;transaction.update(ref,{date,dateUpdatedAt:serverTimestamp()})});
+     };
+     deleteCloudHistory=async archiveId=>{
+      if(!navigator.onLine)throw Error('Conéctate a internet para eliminar la copia del historial.');
+      const ref=doc(historyRef,archiveId);
+      const exists=await runTransaction(db,async transaction=>{const saved=await transaction.get(ref);if(!saved.exists())return false;if(!['ready','deleting'].includes(saved.data().status))throw Error('Espera a que termine de guardarse esta copia antes de eliminarla.');if(saved.data().status==='ready')transaction.update(ref,{status:'deleting'});return true});
+      if(!exists)return;
+      const parts=await getDocsFromServer(collection(ref,'parts'));
+      for(let offset=0;offset<parts.docs.length;offset+=200){const batch=writeBatch(db);for(const part of parts.docs.slice(offset,offset+200))batch.delete(part.ref);await batch.commit()}
+      await deleteDoc(ref);
+     };
+
      readCloudHistory=async archiveId=>{
       const ref=doc(historyRef,archiveId),manifest=await getDocFromServer(ref);
       if(!manifest.exists()||manifest.data().status!=='ready')throw Error('La copia todavía no está disponible.');
@@ -2265,7 +2308,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
       const ordered=parts.docs.map(item=>item.data()).sort((a,b)=>a.index-b.index);
       if(ordered.length!==meta.chunkCount||ordered.some((part,index)=>part.index!==index))throw Error('La copia está incompleta; no se alteró el conteo actual.');
       const payload=ordered.map(part=>part.data).join('');if(await historyDigest(payload)!==meta.digest)throw Error('No se pudo verificar la copia guardada.');
-      const snapshot=JSON.parse(payload);if(snapshot.companyId!==id||snapshot.rows.length!==meta.rowCount||snapshot.schema!==1)throw Error('La copia no corresponde a esta empresa.');return snapshot;
+      const snapshot=JSON.parse(payload);if(snapshot.companyId!==id||snapshot.rows.length!==meta.rowCount||snapshot.schema!==1)throw Error('La copia no corresponde a esta empresa.');return {...snapshot,date:meta.date};
      };
     }
     // End cloud product/history bindings.
