@@ -2210,7 +2210,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
       const stockRef=units===undefined?null:stockDocs.get(code)?.ref??doc(stocksRef,'base-'+encodeURIComponent(code));
       const barcode=row.barcode||barcodes.get(ref.id);
       if(barcode?.length>128)throw Error("Código de barras demasiado largo: "+code);
-      changes.push({code,name:prior?.data().name??name,barcode,pack,unitsPerBox:pack,cloudId:ref.id,units,ref,stockRef,isNew:!prior});
+      changes.push({code,name,barcode,pack,unitsPerBox:pack,cloudId:ref.id,units,ref,stockRef,isNew:!prior});
      }
      let confirmed=0;
      for(let offset=0;offset<changes.length;offset+=50){
@@ -2218,7 +2218,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
       const batch=writeBatch(db);
       for(const {code,name,barcode,pack,units,ref,stockRef,isNew} of group){
        if(isNew)batch.set(ref,{code,name,pack,createdAt:serverTimestamp()});
-       else if(existing.get(code).data().pack!==pack)batch.update(ref,{pack});
+       else if(existing.get(code).data().pack!==pack||existing.get(code).data().name!==name)batch.update(ref,{name,pack});
        if(barcode)batch.set(doc(db,"judabinvCompanies",id,"barcodes",ref.id),{barcode});
        if(stockRef)batch.set(stockRef,{code,units,updatedAt:serverTimestamp()});
       }
