@@ -554,6 +554,23 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
 #padKeys.zeussQuarterPad button[data-pad="."],#workerPadKeys.zeussQuarterPad button[data-worker-pad="."],#v29EditPadKeys.zeussQuarterPad button[data-edit-pad="."]{grid-column:1;grid-row:4}
 .padGrid .quarterShortcut{background:#44212a;border:1px solid #d6304b;color:white;padding:3px;font-family:inherit;font-weight:700}.quarterShortcut strong{font-size:21px}.quarterShortcut small{display:block;font-size:10px;margin-top:2px}
 .historyRecord{border:1px solid #444;border-radius:12px;padding:10px;background:#171717}.historyRecord .historyItem{display:block;width:100%;border:0;padding:6px 2px;background:transparent;line-height:1.5}.historyRecordActions{display:flex;gap:8px;margin-top:8px}.historyDelete{background:#541521;border-color:#a83248}.historyDateEdit{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:12px}.historyDateEdit[hidden]{display:none}.historyDateEdit input{width:100%}.historyRecordActions button{font-size:13px}
+
+#consolidado .familyLine{display:flex;align-items:center;gap:clamp(6px,1.2vw,18px);position:relative;margin-bottom:6px}
+.familyLine #viewAllCompare{margin-left:auto;white-space:nowrap}
+#familyPicker{min-width:0;width:clamp(96px,32vw,180px);font:600 14px Arial;color:white}
+#familyPicker summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid #73434a;background:#302529;padding:9px 11px;border-radius:9px;list-style:none}
+#familyPicker summary::-webkit-details-marker{display:none}
+#familyPicker summary:after{content:'▾'}
+#familyPicker[open] summary:after{content:'▴'}
+#familyPicker[open] summary,#familyPicker.active summary{background:#a90016;border-color:#ed3449}
+#familyLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#familyOptions{position:absolute;z-index:55;top:calc(100% + 4px);width:min(250px,100%);max-height:min(48vh,380px);overflow:auto;background:#191919;border:1px solid #555;border-radius:12px;padding:5px;box-shadow:0 10px 24px #000a}
+#familyOptions button{display:flex;gap:7px;align-items:center;width:100%;text-align:left;justify-content:flex-start;padding:10px 8px;background:none;color:white;border:0;border-radius:7px;font:600 13px Arial;min-height:40px;overflow-wrap:anywhere}
+#familyOptions button:before{content:'';min-width:15px}
+#familyOptions button[aria-pressed=true]{background:#ad0015}
+#familyOptions button[aria-pressed=true]:before{content:'✓'}
+#familyOptions button:hover{background:#63323a}
+@media(max-width:570px){#familyOptions{right:0}#consolidado .familyLine{font-size:15px}#familyPicker summary{padding:9px 6px;font-size:12px}}
 </style></head><body><div id="authGate"><div class="authCard"><div class="authBrand"><b>JU</b>DABINV</div><h2 id="authTitle">Configurar Superadministrador</h2><p class="authHint" id="authInfo">Primera apertura: crea tu cuenta principal. Se guardará únicamente en este navegador.</p><form id="authForm"><label for="authUser">Usuario</label><input id="authUser" required autocomplete="username" maxlength="40" placeholder="Tu nombre de usuario"><label for="authPass">Contraseña</label><input id="authPass" type="password" required autocomplete="new-password" placeholder="Tu contraseña"><div id="authConfirmWrap"><label for="authConfirm">Confirmar contraseña</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repite la contraseña"></div><label style="font-weight:normal"><input id="authShowPass" type="checkbox" style="display:inline;width:auto;margin-right:6px">Mostrar contraseña</label><p id="authError" class="authError" role="alert"></p><button class="authSubmit" id="authSubmit" type="submit">Crear cuenta de Superadministrador</button></form><p class="authHint">Importante: esta protección es local. No reemplaza la seguridad de Firebase ni impide que alguien con acceso al dispositivo manipule los archivos del navegador. No uses aquí una contraseña de otros servicios.</p></div></div><div class="app">
 <header class="top"><button class="hamb" id="menuToggle">☰</button><button type="button" class="headerOwner ownerButton" id="headerOwner" aria-label="Elegir conteo" aria-expanded="false">Principal ▾</button><span id="headerCompany" class="headerCompany"></span><div class="headerBrand"><div class="logo"><b>J.</b>D.B</div><div class="sub">Inventario</div><div class="desktopBrandSubtitle">Sistema de inventario y conteo de productos</div></div><span class="cloud" title="Sin conexión a Firebase">☁✕</span></header><div id="menu" class="menu" style="border-bottom:1px solid #555"><div class="baseMenuButtons"><button id="importBase" type="button"><span aria-hidden="true">📥</span>Importar</button><button id="exportBase" type="button"><span aria-hidden="true">📤</span>Exportar</button><button id="viewBase" type="button"><span aria-hidden="true">📋</span>Existencias</button><button id="cloudLogout" type="button" disabled><span aria-hidden="true">🚪</span>Cerrar sesión</button></div><input type="file" id="baseFile" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></div>
 <button type="button" id="authLogoutWorker">🚪 Cerrar sesión de colaborador</button><div id="ownerPicker" class="ownerPicker hidden"><div class="ownerPickerTitle"><strong>Inventario asignado</strong><button id="closeOwnerPicker" type="button" aria-label="Cerrar selector">✕</button></div><div class="accountStrip" id="accountStrip" aria-label="Seleccionar conteo"></div><p class="menuAccountsHint">Selecciona un conteo o usa ⋮ para editar su nombre.</p></div>
@@ -568,7 +585,7 @@ body.v60Worker #menu .baseMenuButtons{grid-template-columns:repeat(2,minmax(0,1f
 <div class="panel compactEntry" id="workerEntry" hidden><div class="label">Agregar conteo de colaborador</div><div class="entry"><select id="workerName" aria-label="Seleccionar colaborador"><option value="">Sin colaboradores creados</option></select><div class="workerPicker"><input id="workerProductSearch" type="text" autocomplete="off" placeholder="Buscar código o producto..." aria-label="Buscar producto"><div id="workerProductSuggestions" class="suggestions hidden"></div><select id="workerProduct" class="hidden" aria-label="Producto seleccionado"></select></div><input id="workerBoxes" type="text" inputmode="none" autocomplete="off" readonly value="0" placeholder="Cajas" aria-label="Cajas"><input id="workerUnits" type="text" inputmode="none" autocomplete="off" readonly value="0" placeholder="Unidades" aria-label="Unidades"></div><div id="workerNumberPad" class="numberPad hidden"><div class="padTitle">Teclado numérico · <span id="workerPadTarget">Cajas</span></div><div class="padGrid" id="workerPadKeys"></div></div><button id="addWorker" class="primary">+ Agregar conteo de colaborador</button></div>
 <div class="panel compactEntry" id="stockEntry" hidden><div class="label">Existencias de prueba (en unidades)</div><div class="entry"><select id="stockProduct"></select><input id="stockUnits" type="number" min="0" step="1" placeholder="Existencias"></div><button id="setStock" class="primary">Guardar existencias</button></div>
 <div class="filters" id="filters" role="group" aria-label="Combinar filtros de diferencias"><button class="selected" aria-pressed="true" data-filter="todos">Todos</button><button aria-pressed="false" data-filter="sobrantes">Sobrantes</button><button aria-pressed="false" data-filter="iguales">Iguales</button><button aria-pressed="false" data-filter="faltantes">Faltantes</button></div><input class="whiteSearch" id="compareSearch" placeholder="Buscar código o producto...">
-<div class="sectionhead"><span>Comparativo</span><small id="viewAllCompare" role="button" tabindex="0">Ver todo ›</small></div><div class="tablewrap comparison v16Table"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
+<div class="sectionhead familyLine"><span>Comparativo</span><details id="familyPicker"><summary aria-label="Filtrar por familia"><span id="familyLabel">Familia</span></summary><div id="familyOptions"></div></details><small id="viewAllCompare" role="button" tabindex="0">Ver todo ›</small></div><div class="tablewrap comparison v16Table"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
 <div class="panel" id="v49OrphanPanel" hidden><div class="label">⚠ Registros antiguos sin colaborador asignado</div><p class="note" id="v49OrphanInfo"></p><button type="button" id="v49RemoveOrphans">Revisar y retirar registros antiguos</button></div>
 <div id="workerManagement" hidden><div id="workerDetail" hidden></div></div>
 <div class="panel v50Summary"><div class="v50SummaryHead"><strong>Resumen</strong><span id="v50Total">0 referencias</span></div><div class="v50Chart"><div class="v50Bars" id="v50Bars" aria-label="Gráfico de sobrantes, iguales y faltantes"><div class="v50BarItem"><span id="v50BarN0">0</span><i id="v50Bar0" class="v50Bar green"></i></div><div class="v50BarItem"><span id="v50BarN1">0</span><i id="v50Bar1" class="v50Bar gray"></i></div><div class="v50BarItem"><span id="v50BarN2">0</span><i id="v50Bar2" class="v50Bar amber"></i></div></div><div class="v50Legend"><span><b class="greenDot">●</b> Sobrantes <em id="v50Count0">0</em></span><span><b class="grayDot">●</b> Iguales <em id="v50Count1">0</em></span><span><b class="amberDot">●</b> Faltantes <em id="v50Count2">0</em></span></div></div><p id="compareSummary" class="note" hidden></p><p id="saveStatus" class="note v50SaveStatus">Sin consolidado guardado.</p></div>
@@ -851,9 +868,42 @@ function compareData(){
  for(const p of products)map.set(String(p.code),{code:String(p.code),name:p.name,pb:0,pu:0,wb:0,wu:0,detail:[],counted:false,inBase:true});
  for(const c of principalCounts){if(!c.boxes&&!c.units)continue;let r=map.get(String(c.code));if(!r){r={code:String(c.code),name:c.name,pb:0,pu:0,wb:0,wu:0,detail:[],counted:false,inBase:false};map.set(r.code,r)}r.counted=true;r.pb+=Number(c.boxes)||0;r.pu+=Number(c.units)||0}
  for(const w of workerRows.filter(v49KnownWorker)){if(!w.boxes&&!w.units)continue;let r=map.get(String(w.code));if(!r){r={code:String(w.code),name:w.name,pb:0,pu:0,wb:0,wu:0,detail:[],counted:false,inBase:false};map.set(r.code,r)}r.detail.push(w);r.counted=true;if(!mergedIds.includes(w.id)){r.wb+=Number(w.boxes)||0;r.wu+=Number(w.units)||0}}
- return [...map.values()].map(r=>{let pack=packFor(r,productIndex.get(r.code)),total=toTotal(r.pb+r.wb,r.pu+r.wu,pack),stock=stockFor(r,productIndex.get(r.code));return {...r,pack,total,stock,diff:total===null||stock===null?null:stock-total}})
+ return [...map.values()].map(r=>{let pack=packFor(r,productIndex.get(r.code)),total=toTotal(r.pb+r.wb,r.pu+r.wu,pack),stock=stockFor(r,productIndex.get(r.code));return {...r,family:productIndex.get(r.code)?.family,pack,total,stock,diff:total===null||stock===null?null:stock-total}})
 }
-function selectedComparisonRows(){const query=$('compareSearch').value.trim().toLowerCase();return compareData().filter(r=>(compareTab==='stock'?r.inBase:r.counted)&&(r.code+' '+r.name).toLowerCase().includes(query)&&matchesDifference(filter,r.diff))}
+function familyName(value){return String(value??'').trim().replace(/\s+/g,' ')}
+function syncFamilyPicker(){
+ const picker=$('familyPicker'),menu=$('familyOptions');
+ const names=new Set(products.map(p=>familyName(p.family)));
+ const options=[...names].filter(Boolean).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+ if(names.has(''))options.push('');
+ if(!names.has(picker.dataset.value))delete picker.dataset.value;
+ const current=picker.dataset.value;
+ const label=current===undefined?'Familia':current||'Sin familia';
+ $('familyLabel').textContent=label;
+ picker.querySelector('summary').title=label;
+ picker.classList.toggle('active',current!==undefined);
+ const key=JSON.stringify([current,options]);
+ if(menu.dataset.key===key)return;
+ menu.dataset.key=key;
+ menu.replaceChildren();
+ for(const name of [undefined,...options]){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=name===undefined?'Todas las familias':name||'Sin familia';
+  button.setAttribute('aria-pressed',String(current===name));
+  button.onclick=()=>{
+   if(name===undefined)delete picker.dataset.value;else picker.dataset.value=name;
+   picker.open=false;expandedCompareCode=null;renderCompare();picker.querySelector('summary').focus({preventScroll:true});
+  };
+  menu.append(button);
+ }
+}
+document.addEventListener('click',e=>{if(!$('familyPicker').contains(e.target))$('familyPicker').open=false});
+$('familyPicker').onkeydown=e=>{if(e.key==='Escape'){$('familyPicker').open=false;$('familyPicker').querySelector('summary').focus()}};
+function familyMatches(row){
+ const value=$('familyPicker').dataset.value;
+ return value===undefined||value===familyName(row.family);
+}
+function selectedComparisonRows(){const query=$('compareSearch').value.trim().toLowerCase();return compareData().filter(r=>familyMatches(r)&&(compareTab==='stock'?r.inBase:r.counted)&&(r.code+' '+r.name).toLowerCase().includes(query)&&matchesDifference(filter,r.diff))}
 let expandedCompareCode=null;
 function v49RefreshOrphans(){
  const orphan=v49Orphans(),panel=$('v49OrphanPanel');
@@ -870,9 +920,9 @@ $('v49RemoveOrphans').onclick=()=>{
 };
 function renderCompare(){
  v49RefreshOrphans();
- if(!$('compareRows'))return;
+ if(!$('compareRows'))return;syncFamilyPicker();
  let q=$('compareSearch').value.trim().toLowerCase();
- let rows=compareData().filter(r=>(compareTab==='stock'?r.inBase:r.counted)&& (r.code+' '+r.name).toLowerCase().includes(q));
+ let rows=compareData().filter(r=>familyMatches(r)&&(compareTab==='stock'?r.inBase:r.counted)&& (r.code+' '+r.name).toLowerCase().includes(q));
  let shown=rows.filter(r=>matchesDifference(filter,r.diff));
  $('compareHead').innerHTML='<tr><th>Código</th><th>Producto</th><th>'+ (unitsOnly?'Unidades ▾':'CJ / UND ▾') +'</th><th>'+ 'Base' +'</th><th>Dif.</th></tr>';
  $('compareRows').innerHTML=shown.map(r=>{
@@ -980,7 +1030,7 @@ $('v18Save').onclick=async()=>{
 function v50UpdateChart(rows){
  const vals=[rows.filter(r=>r.diff<0).length,rows.filter(r=>r.diff===0).length,rows.filter(r=>r.diff>0).length];
  const max=Math.max(1,...vals);
- $('v50Total').textContent=rows.length+' referencias';
+ $('v50Total').textContent=rows.length+(rows.length===1?' referencia':' referencias');
  vals.forEach((v,i)=>{ $('v50Count'+i).textContent=v; $('v50BarN'+i).textContent=v; $('v50Bar'+i).style.height=(v?Math.max(5,Math.round(v/max*45)):3)+'px'; });
 }
 function v50DeleteCount(kind,id){
@@ -1006,7 +1056,7 @@ function v50DeleteCount(kind,id){
 },true));
 function refreshAllCompare(){
  $('allCompareTitle').textContent='Consolidado · '+(compareTab==='stock'?'General':'Conteos');
- $('allCompareInfo').textContent='Filtros: '+([...filter].join(' + ')||'todos')+' · '+($('compareSearch').value.trim()||'Todos los productos');
+ $('allCompareInfo').textContent='Filtros: '+([...filter].join(' + ')||'todos')+' · '+($('compareSearch').value.trim()||'Todos los productos')+($('familyPicker').classList.contains('active')?' · '+$('familyLabel').textContent:'');
  $('allCompareHead').innerHTML=$('compareHead').innerHTML;
  $('allCompareRows').innerHTML=$('compareRows').innerHTML;
 }
@@ -1596,7 +1646,7 @@ function getImportColumns(row){
  const col=(...patterns)=>h.findIndex(x=>patterns.some(p=>p.test(x)));
  return {
   code:col(/^codigo$/, /^codigoproducto$/, /^codigomaterial$/, /^cod$/, /^sku$/, /^referencia$/, /^material$/, /^item$/),
-  barcode:col(/codigode?barras?/, /^(ean|ean13|gtin|barcode|codigoean|barras)$/),
+  family:col(/^familia$/, /^famila$/),barcode:col(/codigode?barras?/, /^(ean|ean13|gtin|barcode|codigoean|barras)$/),
   name:col(/^producto$/, /^nombre$/, /^descripcion/, /^nombreproducto$/, /^descripcionproducto$/, /^articulo$/, /^denominacion$/),
   pack:col(/(unidades|cantidad|und|uds|piezas|contenido|factor)(por|x|en)?(caja|paca|empaque|paquete)/, /^(pack|presentacion|unidxcaja|undxcaja|unidadescaja|cantidadcaja)$/),
   stock:col(/^existencias?/, /^stock/, /^inventario/, /^saldo/, /^cantidadexistente$/, /^unidadesexistentes$/, /^cantidadenunidades$/, /^cantidadtotal$/, /^disponible$/)
@@ -1622,7 +1672,7 @@ function importRowsToProducts(rows){
   if(!code||!name){invalid++;continue}
   if(seen.has(code)){duplicates++;continue}
   seen.add(code);
-  const p={code,name,barcode:cols.barcode>=0?textCell(r[cols.barcode]):''};
+  const p={code,name,family:cols.family>=0?familyName(r[cols.family]):undefined,barcode:cols.barcode>=0?textCell(r[cols.barcode]):''};
   if(!unitsOnly&&cols.pack>=0&&textCell(r[cols.pack])){
    const pack=parseNumberCell(r[cols.pack]);if(pack!==null&&pack>0)p.unitsPerBox=pack;else invalid++;
   }
@@ -2116,7 +2166,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
     if(typeof id!=='string'||!id||id.includes('/'))throw Error('Vinculación inválida.');
     const company=await readCompanyDoc(doc(db,'judabinvCompanies',id));
     if(!company.exists()||company.data().status!=='approved')throw Error('La cuenta no tiene una empresa aprobada.');
-    const baseCacheKey='judabinv_base_fresh:'+JSON.stringify([user.uid,id]);
+    const baseCacheKey='judabinv_base_family_v2:'+JSON.stringify([user.uid,id]);
     const baseCollections=['products','stocks','barcodes'];
     const readCollections=(names,read)=>Promise.all(names.map(name=>read(collection(db,'judabinvCompanies',id,name))));
     async function readBase(){
@@ -2210,15 +2260,15 @@ window.addEventListener('pagehide',hideIntegratedPads);
       const stockRef=units===undefined?null:stockDocs.get(code)?.ref??doc(stocksRef,'base-'+encodeURIComponent(code));
       const barcode=row.barcode||barcodes.get(ref.id);
       if(barcode?.length>128)throw Error("Código de barras demasiado largo: "+code);
-      changes.push({code,name,barcode,pack,unitsPerBox:pack,cloudId:ref.id,units,ref,stockRef,isNew:!prior});
+      const family=row.family??prior?.data().family??"";if(family.length>120)throw Error("Familia demasiado larga: "+code);changes.push({code,name,family,barcode,pack,unitsPerBox:pack,cloudId:ref.id,units,ref,stockRef,isNew:!prior});
      }
      let confirmed=0;
      for(let offset=0;offset<changes.length;offset+=50){
       const group=changes.slice(offset,offset+50);
       const batch=writeBatch(db);
-      for(const {code,name,barcode,pack,units,ref,stockRef,isNew} of group){
-       if(isNew)batch.set(ref,{code,name,pack,createdAt:serverTimestamp()});
-       else if(existing.get(code).data().pack!==pack||existing.get(code).data().name!==name)batch.update(ref,{name,pack});
+      for(const {code,name,family,barcode,pack,units,ref,stockRef,isNew} of group){
+       if(isNew)batch.set(ref,{code,name,family,pack,createdAt:serverTimestamp()});
+       else if(existing.get(code).data().pack!==pack||existing.get(code).data().name!==name||(existing.get(code).data().family??"")!==family)batch.update(ref,{name,pack,family});
        if(barcode)batch.set(doc(db,"judabinvCompanies",id,"barcodes",ref.id),{barcode});
        if(stockRef)batch.set(stockRef,{code,units,updatedAt:serverTimestamp()});
       }
@@ -2260,7 +2310,7 @@ window.addEventListener('pagehide',hideIntegratedPads);
        transaction.set(stockRef,{code:input.code,units:input.existencias,updatedAt:serverTimestamp()});
       });
       barcodes.set(ref.id,input.barcode);try{localStorage.removeItem(baseCacheKey)}catch{}
-      return {...input,cloudId:ref.id,pack,unitsPerBox:pack};
+      return {...input,family:previous?.family,cloudId:ref.id,pack,unitsPerBox:pack};
      };
      const historyRef=collection(db,'judabinvCompanies',id,'history');
      saveCloudHistory=async(snapshot)=>{
